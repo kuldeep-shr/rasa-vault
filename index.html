@@ -153,9 +153,11 @@
       }
 
       /* ---------- Cards (flip to see the note) ---------- */
-      /* 1 column on phones, 2 on small tablets, 3 on iPad portrait, 4 from iPad landscape up.
+      /* The vault is a column of rooms, one per shelf (see Rooms below), and each room lays out its own cards:
+         1 column on phones, 2 on small tablets, 3 on iPad portrait, 4 from iPad landscape up.
          220px is the narrowest a card gets while the "Web Series" label still fits its bar. */
-      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 34px clamp(18px, 2.5vw, 28px); }
+      .grid { display: grid; gap: clamp(52px, 7vw, 76px); }
+      .room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 34px clamp(18px, 2.5vw, 28px); }
       .card {
         position: relative; display: grid; perspective: 1200px; transform: rotate(calc(var(--tilt) * var(--tilt-k, 1)));
         transition: transform 0.35s var(--spring);
@@ -333,6 +335,67 @@
       .empty .btn { margin-top: 10px; }
       .hint { margin-top: 48px; color: #333; font-size: 13px; font-weight: 600; text-align: center; }
       .hint kbd { margin: 0 2px; }
+
+      /* ---------- Rooms: each shelf's cards hang together in a room of their own ---------- */
+      /* The sign: the shelf's icon on a tile, the room's name, how many pieces it holds and what the room feels like */
+      .room { display: grid; gap: 30px; }
+      .room-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; border-bottom: 3px solid var(--ink); }
+      .room-tile {
+        display: grid; place-items: center; flex-shrink: 0; width: 58px; height: 58px; background: var(--c);
+        border: 3px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-4deg);
+      }
+      .room-tile > span { display: grid; place-items: center; width: 42px; height: 42px; background: #fff; border: 2px solid var(--ink); border-radius: 50%; }
+      .room-tile svg { width: 30px; height: 30px; }
+      .room.arrived .room-tile { animation: hop 0.6s var(--spring) 0.3s; } /* a new piece just came in */
+      .room-title { display: grid; min-width: 0; }
+      .room-kind { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+      .room-name { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+      .room-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
+      .room-count, .room-mood { padding: 4px 12px; border: 2px solid var(--ink); border-radius: 99px; font-weight: 700; white-space: nowrap; }
+      .room-count { background: var(--paper); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
+      .room-mood { display: inline-flex; align-items: center; gap: 6px; padding-left: 3px; background: var(--r); box-shadow: 2px 2px 0 var(--ink); font-size: 13px; }
+      .room-mood.dark { color: #fff; }
+      /* The rasa's emoji sits on a white disc, so it shows on every rasa's colour (wonder's sparkles vanish on its yellow) */
+      .room-mood > span { display: grid; place-items: center; width: 21px; height: 21px; background: #fff; border: 2px solid var(--ink); border-radius: 50%; font-size: 11px; line-height: 1; }
+      /* The end of a room: an empty frame on its nail, reserved for the next piece. Tapping it adds one there. */
+      .frame {
+        position: relative; display: grid; place-content: center; justify-items: center; gap: 4px; min-height: clamp(130px, 20vw, 180px);
+        padding: 30px 16px 20px; background: rgba(255, 255, 255, 0.4); border: 3px dashed var(--ink); border-radius: 16px; text-align: center;
+        transition: background-color 0.2s, transform 0.35s var(--spring);
+      }
+      .frame::before { content: ""; position: absolute; top: 12px; left: 50%; width: 10px; height: 10px; margin-left: -5px; background: var(--ink); border-radius: 50%; }
+      @media (hover: hover) { .frame:hover { background: color-mix(in srgb, var(--c) 45%, #fff); transform: rotate(-1.5deg); } }
+      .frame:active { transform: scale(0.97); }
+      .frame.pop { animation: rise 0.4s var(--spring) backwards; animation-delay: calc(var(--i) * 55ms); }
+      .frame-plus {
+        display: grid; place-items: center; width: 48px; height: 48px; margin-bottom: 6px; background: var(--c); border: 3px solid var(--ink);
+        border-radius: 50%; box-shadow: 3px 3px 0 var(--ink); font-size: 28px; font-weight: 700; line-height: 1; transition: transform 0.35s var(--spring);
+      }
+      @media (hover: hover) { .frame:hover .frame-plus { transform: rotate(90deg); } }
+      .frame small { font-size: 11px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; }
+      .frame b { font-size: 15px; }
+      /* Shelves with nothing in them yet wait behind the tape */
+      .soon {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 22px 20px 20px; background: rgba(255, 255, 255, 0.45);
+        border: 3px dashed var(--ink); border-radius: 18px;
+      }
+      .soon h2 {
+        padding: 5px 12px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink);
+        font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; transform: rotate(-3deg);
+      }
+      .soon-room {
+        display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; text-align: left; background: var(--c);
+        border: 2px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); transition: transform 0.2s var(--spring), box-shadow 0.2s;
+      }
+      @media (hover: hover) { .soon-room:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); } }
+      .soon-room:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+      .soon-room > span:first-child { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; background: #fff; border: 2px solid var(--ink); border-radius: 50%; }
+      .soon-room svg { width: 26px; height: 26px; }
+      .soon-room b { display: block; font-size: 15px; }
+      .soon-room small { display: block; font-size: 12px; font-weight: 600; }
+      @media (max-width: 720px) {
+        .room-meta { flex-basis: 100%; margin-left: 0; }
+      }
 
       /* ---------- Dock ---------- */
       .dock {
@@ -1239,12 +1302,14 @@
 
     <script>
       // ---------- Config ----------
+      // room: where the shelf's cards hang together in the museum; piece: what its empty frame is waiting for
       const CATS = {
-        music: { label: "Music", one: "Music", color: "#FF90E8", bg: "#e8bee2", dots: "rgba(255,144,232,.5)" },
-        book: { label: "Books", one: "Book", color: "#23A094", bg: "#a3dcd4", dots: "rgba(35,160,148,.35)" },
-        series: { label: "Web Series", one: "Web Series", color: "#90A8FF", bg: "#bdc9ed", dots: "rgba(144,168,255,.4)" },
-        movie: { label: "Movies", one: "Movie", color: "#FF5C00", bg: "#e8c3b0", dots: "rgba(255,92,0,.25)" },
+        music: { label: "Music", one: "Music", room: "The Listening Room", piece: "record", color: "#FF90E8", bg: "#e8bee2", dots: "rgba(255,144,232,.5)" },
+        book: { label: "Books", one: "Book", room: "The Reading Room", piece: "book", color: "#23A094", bg: "#a3dcd4", dots: "rgba(35,160,148,.35)" },
+        series: { label: "Web Series", one: "Web Series", room: "The Binge Lounge", piece: "series", color: "#90A8FF", bg: "#bdc9ed", dots: "rgba(144,168,255,.4)" },
+        movie: { label: "Movies", one: "Movie", room: "The Screening Room", piece: "movie", color: "#FF5C00", bg: "#e8c3b0", dots: "rgba(255,92,0,.25)" },
       };
+      const inRoom = (k) => CATS[k].room.replace(/^The /, "the "); // mid-sentence: "Hung in the Reading Room"
       const ALL = { bg: "#e2dcd0", dots: "rgba(17,17,17,.18)" };
       const COLORS = ["#FF90E8", "#23A094", "#90A8FF", "#FF5C00", "#FFC900", "#B185DB"]; // confetti
       const RATE_WORDS = ["Not rated yet", "Meh", "Fine", "Good", "Great", "Obsessed"];
@@ -1464,9 +1529,59 @@
         statsTxt.textContent = count + (avg ? ` · ${avg}★ average` : "");
         addBtn.classList.toggle("nudge", !n);
 
-        grid.innerHTML = list.length ? list.map((x, i) => cardHTML(x, i, animate || x.id === popId)).join("") : emptyHTML();
+        grid.innerHTML = list.length ? roomsHTML(list, animate, popId) : emptyHTML();
         grid.querySelectorAll("img[data-pid]").forEach((img) => photoURL(Number(img.dataset.pid)).then((u) => (u ? (img.src = u) : img.remove())));
       }
+
+      // ---------- Rooms ----------
+      // Each shelf's cards hang together in a room of their own, in the dock's order and newest first inside, so a new
+      // card joins the others of its kind. Every room ends with an empty frame that adds the next piece straight to it.
+      // Under All, a shelf with nothing on it yet waits under "Opening soon". A search shows only the rooms it finds in.
+      function roomsHTML(list, animate, popId) {
+        const searching = !!q.value.trim();
+        let i = 0;
+        const rooms = Object.keys(CATS).map((k) => {
+          const here = list.filter((x) => x.category === k);
+          if (!here.length) return "";
+          const cards = here.map((x) => cardHTML(x, i++, animate || x.id === popId)).join("");
+          return roomHTML(k, here.length, cards + (searching ? "" : frameHTML(k, animate, i)));
+        });
+        const unopened = filter === "all" && !searching ? Object.keys(CATS).filter((k) => !vault.some((x) => x.category === k)) : [];
+        return rooms.join("") + (unopened.length ? soonHTML(unopened) : "");
+      }
+
+      // The sign speaks for the whole room, whatever a search shows: its pieces, their average and its mood, the rasa
+      // most of its cards share (a tie goes to the one with more stars, then to the latest, as in reading your rasa)
+      function roomHTML(k, shown, inner) {
+        const c = CATS[k], all = vault.filter((x) => x.category === k), n = all.length;
+        const rated = all.filter((x) => x.rating), tagged = all.filter((x) => x.rasa);
+        const avg = rated.length ? (rated.reduce((s, x) => s + x.rating, 0) / rated.length).toFixed(1) : "";
+        const r = tagged.length ? RASAS[readRasa(tagged).top] : null;
+        const count = (shown < n ? `${shown} of ${n} pieces` : `${n} piece${n === 1 ? "" : "s"}`) + (avg ? ` · ${avg}★` : "");
+        return `
+          <section class="room" data-room="${k}" style="--c:${c.color}" aria-labelledby="room-${k}">
+            <div class="room-sign">
+              <span class="room-tile" aria-hidden="true"><span>${ICONS[k]}</span></span>
+              <h2 class="room-title" id="room-${k}"><span class="room-kind">${c.label}<span class="sr">:</span></span> <span class="room-name">${c.room}</span></h2>
+              <p class="room-meta">
+                <span class="room-count">${count}</span>
+                ${r ? `<span class="room-mood${r.dark ? " dark" : ""}" style="--r:${r.color}" title="The rasa most cards here share: ${r.name} · ${r.gloss}"><span aria-hidden="true">${r.sym}</span> Feels like ${r.en}</span>` : ""}
+              </p>
+            </div>
+            <div class="room-cards">${inner}</div>
+          </section>`;
+      }
+
+      const frameHTML = (k, animate, i) => `
+        <button class="frame${animate ? " pop" : ""}" type="button" data-add="${k}" style="--i:${Math.min(i, 12)}">
+          <span class="frame-plus" aria-hidden="true">+</span><small>Reserved</small><b>Hang your next ${CATS[k].piece}</b>
+        </button>`;
+
+      const soonHTML = (ks) => `
+        <section class="soon" aria-labelledby="soonTitle">
+          <h2 id="soonTitle">Opening soon</h2>
+          ${ks.map((k) => `<button class="soon-room" type="button" data-add="${k}" style="--c:${CATS[k].color}"><span aria-hidden="true">${ICONS[k]}</span><span><b>${CATS[k].room}</b><small>Hang the first ${CATS[k].piece}</small></span></button>`).join("")}
+        </section>`;
 
       // A poster made from the title (color picked from the title), shown until a real photo is added
       const titleHue = (title) => [...title].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 360, 17);
@@ -1752,6 +1867,7 @@
         pull();
         let item = vault.find((x) => x.id === id);
         const editing = !!item; // an edited item that another tab removed meanwhile comes back as new
+        const moved = editing && item.category !== data.category; // put on another shelf, so it hangs in another room
         if (item) Object.assign(item, data);
         else {
           item = { id, added: Date.now(), ...data };
@@ -1782,11 +1898,17 @@
         }
 
         if (auto) autoPhoto(id, true);
-        if (editing) return toast(formPhoto ? "Ooh, sharp new photo ✦" : "Changes saved ✦");
+        if (editing && !moved) return toast(formPhoto ? "Ooh, sharp new photo ✦" : "Changes saved ✦");
+        // It hangs with the others of its kind: the card lights up in its room, the room's tile hops and Rasu says where
         const card = grid.querySelector(`[data-id="${id}"]`);
-        if (card) setTimeout(() => spotlight(card, "Fresh in ✦"), reduce ? 0 : 450);
-        toast(`Ooh, new ${CATS[data.category].one.toLowerCase()}!`);
-        postAfterSave();
+        if (card) {
+          setTimeout(() => {
+            spotlight(card, moved ? "Moved in ✦" : "Fresh in ✦");
+            card.closest(".room")?.classList.add("arrived");
+          }, reduce ? 0 : 450);
+        }
+        toast(`${moved ? "Moved to" : "Hung in"} ${inRoom(data.category)} ✦`);
+        if (!editing) postAfterSave();
       });
 
       $("#picks").addEventListener("change", (e) => tint(e.target.value));
@@ -1959,7 +2081,8 @@
         tempURL = "";
         dropTile.classList.remove("over");
       });
-      // Drop a photo on a card to change its photo, anywhere else to start a new interest with it
+      // Drop a photo on a card to change its photo, on a room's empty frame to start a new one there, anywhere else to
+      // start a new interest with it
       addEventListener("dragover", (e) => {
         if (!e.dataTransfer?.types.includes("Files")) return;
         e.preventDefault();
@@ -1975,7 +2098,7 @@
         if (!f) return toast("Only photos fit in the vault.", null, "o");
         const card = !dlg.open && e.target.closest?.(".card");
         if (card) return setCardPhoto(Number(card.dataset.id), f);
-        if (!dlg.open) openDialog();
+        if (!dlg.open) openDialog(null, e.target.closest?.("[data-add]")?.dataset.add || "");
         takePhoto(f);
       });
 
