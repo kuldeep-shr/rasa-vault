@@ -1619,7 +1619,7 @@
                   </div>` : ""}
                   <p class="note">${x.note ? esc(x.note) : "<em>No note yet. What made it stick?</em>"}</p>
                   <div class="rate" role="group" aria-label="Rating">${stars}</div>
-                  <div class="acts"><button class="btn sm" type="button" data-act="edit">Edit</button>${img || !AUTO_PHOTOS ? "" : '<button class="btn sm" type="button" data-act="auto">Find photo ✦</button>'}</div>
+                  <div class="acts"><button class="btn sm" type="button" data-act="edit">Edit</button><button class="btn sm yellow" type="button" data-act="hype">Hype it ✦</button>${img || !AUTO_PHOTOS ? "" : '<button class="btn sm" type="button" data-act="auto">Find photo ✦</button>'}</div>
                 </div>
               </div>
             </div>
@@ -2278,6 +2278,7 @@
         else if (act === "edit") openDialog(id);
         else if (act === "auto") autoPhoto(id);
         else if (act === "photo") pickPhotoFor(id);
+        else if (act === "hype") hypeCard(id);
         else if (act === "rate") rate(id, Number(actEl.dataset.v));
         else flip(card);
       });
@@ -3227,6 +3228,7 @@
       // The share dialog shows your shelf or your rasa. Each has its own words, and their shares are counted apart.
       const SHARE_KINDS = {
         shelf: { title: "Share your shelf", drawing: "Drawing your shelf…", failed: "Couldn't draw your shelf. Try again?", heading: "My Rasa shelf", shared: "Shared! Your shelf is out in the world ✦" },
+        hype: { title: "Hype it", drawing: "Printing your poster…", failed: "Couldn't print the poster. Try again?", heading: "Hype poster", shared: "Shared! Now everyone knows ✦" },
         rasa: { title: "Your rasa", drawing: "Reading your rasa…", failed: "Couldn't draw your rasa. Try again?", heading: "My rasa", shared: "Shared! Now ask them for theirs ✦" },
       };
       let shareKind = "shelf";
@@ -3313,6 +3315,207 @@
         shareFrame.classList.remove("loading");
         shareFile = null;
       });
+
+      // ---------- Hype it: any card as a Stories poster, in the style of a streaming ad ----------
+      // The ad's joke, a crossed-out price, becomes a crossed-out "just a song" and what it really is to you.
+      const HYPE = { blue: "#2a2df4", deep: "#2220b8", bar: "#3a3cff", lime: "#dcf54b", pink: "#f48cc4", sky: "#36a9f0", leaf: "#9bcb3b", cream: "#f6f2e6", ink: "#14105a", sage: "#6fa89a" };
+      const HYPE_FONT = (px) => `800 ${px}px "Bricolage Grotesque", "Space Grotesk", system-ui, sans-serif`;
+      const HYPE_JUST = { music: "just a song", book: "just a book", series: "just a show", movie: "just a movie" };
+      const HYPE_SAYS = { music: "Sounds like forever!", book: "Reads like a secret!", series: "Binges like a dream!", movie: "Plays like a memory!" };
+      const HYPE_VERDICT = ["a whole mood", "a lesson", "fine, actually", "a good time", "a keeper", "an obsession"]; // by stars
+      const hypeVerdict = (x) => (RASAS[x.rasa] ? `pure ${RASAS[x.rasa].en}` : HYPE_VERDICT[x.rating] || HYPE_VERDICT[0]);
+      // The torn edge of a highlighter block, as fractions of its box
+      const TORN = [[0.01, 0.05], [0.12, 0], [0.3, 0.04], [0.52, 0], [0.71, 0.03], [0.88, 0], [0.99, 0.04], [1, 0.32], [0.98, 0.64], [1, 0.96], [0.84, 1], [0.63, 0.96], [0.41, 1], [0.2, 0.97], [0.02, 1], [0, 0.7], [0.02, 0.38]];
+      function polyline(ctx, pts, close) {
+        ctx.beginPath();
+        pts.forEach(([a, b], i) => ctx[i ? "lineTo" : "moveTo"](a, b));
+        if (close) ctx.closePath();
+      }
+      function tornBlock(ctx, x, y, w, h, fill) {
+        ctx.fillStyle = fill;
+        polyline(ctx, TORN.map(([a, b]) => [x + a * w, y + b * h]), true);
+        ctx.fill();
+      }
+      // The biggest size from the list at which s fits in max width and maxH height, without cutting a word
+      function fitHype(ctx, s, max, maxH, sizes, lead = 0.98) {
+        for (const px of sizes) {
+          ctx.font = HYPE_FONT(px);
+          const lines = wrapLines(ctx, s, max, 99);
+          if (lines.length * px * lead <= maxH && s.split(/\s+/).every((w) => ctx.measureText(w).width <= max)) return { px, lines };
+        }
+        const px = sizes.at(-1);
+        ctx.font = HYPE_FONT(px);
+        return { px, lines: wrapLines(ctx, s, max, Math.max(1, Math.floor(maxH / (px * lead)))) };
+      }
+
+      async function drawHype(x, withArt) {
+        await Promise.all([document.fonts.load(HYPE_FONT(100)), document.fonts.load(font(700, 40)), document.fonts.load(font(600, 40))].map((p) => p.catch(() => {})));
+        const img = withArt ? await loadImg(x.photo ? await photoURL(x.id) : seedCover(x)) : null;
+        const cv = document.createElement("canvas");
+        cv.width = SW;
+        cv.height = SH;
+        const ctx = cv.getContext("2d"), H = HYPE, L = 96, W = SW - 2 * L;
+        ctx.textBaseline = "top";
+        ctx.textAlign = "left";
+        ctx.lineCap = ctx.lineJoin = "round";
+
+        // Electric blue with a print grain, and the ad's shapes around the edges
+        ctx.fillStyle = H.blue;
+        ctx.fillRect(0, 0, SW, SH);
+        ctx.fillStyle = "rgba(246,242,230,.07)";
+        for (let gy = 0; gy < SH; gy += 12) for (let gx = (gy / 12) % 2 ? 6 : 0; gx < SW; gx += 12) ctx.fillRect(gx, gy, 2, 2);
+        const stroke = (pts, color, width) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = width;
+          polyline(ctx, pts);
+          ctx.stroke();
+        };
+        const shape = (pts, color) => {
+          ctx.fillStyle = color;
+          polyline(ctx, pts, true);
+          ctx.fill();
+        };
+        const dot = (cx, cy, r, color) => {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fill();
+        };
+        stroke([[-60, 40], [60, 210], [180, 40], [300, 210], [420, 40]], H.lime, 64);
+        stroke([[360, -40], [460, 120], [560, -40], [660, 120]], H.sky, 40);
+        shape([[400, 310], [460, 196], [522, 318]], H.pink);
+        shape([[596, 256], [630, 194], [666, 262]], H.lime);
+        for (let i = 0; i < 7; i++) stroke([[i % 2 ? 1028 : 1010, 1040 + i * 42], [1140, 1040 + i * 42]], H.pink, 18);
+        dot(1030, 1400, 120, H.leaf);
+        dot(1110, 1560, 110, H.leaf);
+
+        // The badge, top right
+        dot(752, 182, 58, H.cream);
+        ctx.fillStyle = H.ink;
+        ctx.font = HYPE_FONT(76);
+        ctx.textAlign = "center";
+        ctx.fillText("R", 752, 140);
+        ctx.textAlign = "left";
+        ctx.fillStyle = H.cream;
+        ctx.font = HYPE_FONT(56);
+        ctx.fillText("Rasa", 830, 122);
+        ctx.fillText("Museum", 830, 178);
+
+        // The pitch: "<Title> is", a crossed-out "just a song", and the verdict on a lime highlight
+        const just = HYPE_JUST[x.category], verdict = hypeVerdict(x), says = HYPE_SAYS[x.category];
+        const head = fitHype(ctx, `${x.title} is`, W, 460, [200, 180, 160, 144, 128, 112, 100, 88, 78, 70]);
+        const verd = fitHype(ctx, verdict, W - 70, 210, [210, 190, 170, 150, 132, 116, 100, 88]);
+        const headH = head.lines.length * head.px * 0.98, justH = 150, verdH = verd.px * 0.98 + 48;
+        const total = headH + 34 + justH + 26 + verdH + 56 + 96;
+        let y = Math.max(320, 330 + (1410 - 330 - total) / 2);
+        ctx.font = HYPE_FONT(head.px);
+        ctx.fillStyle = H.cream;
+        head.lines.forEach((l, i) => ctx.fillText(l, L, y + i * head.px * 0.98));
+        y += headH + 34;
+
+        ctx.font = HYPE_FONT(116);
+        const jw = ctx.measureText(just).width + 70;
+        tornBlock(ctx, L - 16, y, jw, justH, H.lime);
+        ctx.fillStyle = H.sage;
+        ctx.fillText(just, L + 19, y + 16);
+        stroke([[L, y + justH * 0.7], [L - 16 + jw - 20, y + justH * 0.34]], H.ink, 12);
+        y += justH + 26;
+
+        ctx.font = HYPE_FONT(verd.px);
+        const vw = ctx.measureText(verd.lines[0]).width + 70;
+        tornBlock(ctx, L - 16, y, vw, verdH, H.lime);
+        ctx.fillStyle = H.ink;
+        ctx.fillText(verd.lines[0], L + 19, y + 26);
+        y += verdH + 56;
+
+        // The slogan, slanted like the ad's
+        ctx.font = HYPE_FONT(96);
+        ctx.font = HYPE_FONT(Math.min(96, (96 * W) / ctx.measureText(says).width));
+        ctx.save();
+        ctx.translate(L, y);
+        ctx.transform(1, 0, -0.2, 1, 0, 0);
+        ctx.fillStyle = H.cream;
+        ctx.fillText(says, 10, 0);
+        ctx.restore();
+
+        // The ad's offer card: the artwork, the title and stars, and a bar that sends people to make their own
+        const cx = 56, cy = 1450, cw = SW - 112, ch = 290, r = 28, t = 168;
+        ctx.fillStyle = H.deep;
+        roundPath(ctx, cx, cy, cw, ch, r);
+        ctx.fill();
+        ctx.save();
+        roundPath(ctx, cx + 36, cy + 30, t, t, 18);
+        ctx.clip();
+        if (img) {
+          const s = Math.max(t / img.naturalWidth, t / img.naturalHeight);
+          ctx.drawImage(img, cx + 36 + (t - img.naturalWidth * s) / 2, cy + 30 + (t - img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+        } else drawPoster(ctx, x, null, cx + 36, cy + 30, t, t, 0.72);
+        ctx.restore();
+        ctx.textBaseline = "top";
+        ctx.textAlign = "left";
+        const tx = cx + 36 + t + 36, tw = cx + cw - 36 - tx;
+        setText(ctx, 700, 44);
+        ctx.fillStyle = H.cream;
+        ctx.fillText(wrapLines(ctx, x.title, tw, 1)[0], tx, cy + 44);
+        if (x.creator) {
+          setText(ctx, 600, 32);
+          ctx.fillStyle = "rgba(246,242,230,.75)";
+          ctx.fillText(wrapLines(ctx, `by ${x.creator}`, tw, 1)[0], tx, cy + 102);
+        }
+        setText(ctx, 700, 38, 0.1);
+        ctx.fillStyle = H.lime;
+        ctx.fillText(x.rating ? "★".repeat(x.rating) + "☆".repeat(5 - x.rating) : CATS[x.category].room, tx, cy + 150);
+        ctx.fillStyle = H.bar;
+        roundPath(ctx, cx, cy + ch - 74, cw, 74, [0, 0, r, r]);
+        ctx.fill();
+        ctx.textBaseline = "middle";
+        const barY = cy + ch - 37, link = `${SITE} ↗`;
+        setText(ctx, 600, 28);
+        const lw = ctx.measureText(link).width;
+        ctx.fillStyle = H.cream;
+        ctx.textAlign = "right";
+        ctx.fillText(link, cx + cw - 36, barY);
+        setText(ctx, 700, 34);
+        ctx.textAlign = "left";
+        if (ctx.measureText("Make yours").width + lw + 72 + 40 < cw) ctx.fillText("Make yours", cx + 36, barY);
+
+        // Who's hyping it, and the small print
+        dot(110, 1820, 36, H.pink);
+        ctx.fillStyle = H.ink;
+        ctx.font = HYPE_FONT(40);
+        ctx.textAlign = "center";
+        ctx.fillText((curator.user[0] || "R").toUpperCase(), 110, 1822);
+        ctx.textAlign = "left";
+        setText(ctx, 700, 38);
+        ctx.fillStyle = H.cream;
+        ctx.fillText(wrapLines(ctx, `@${curator.user} ✦`, 560, 1)[0], 166, 1822);
+        setText(ctx, 600, 30);
+        ctx.textAlign = "right";
+        ctx.fillText("Not an ad. Just love.", SW - 60, 1822);
+        return cv;
+      }
+
+      function hypeCard(id) {
+        pull();
+        const x = vault.find((v) => v.id === id);
+        if (!x) return render(false); // removed in another tab
+        const just = HYPE_JUST[x.category], verdict = hypeVerdict(x);
+        const slug = x.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "card";
+        presentPicture("hype", HYPE.lime, async () => {
+          let blob;
+          try {
+            blob = await toPNG(await drawHype(x, true));
+          } catch {
+            blob = await toPNG(await drawHype(x, false)); // a photo the canvas won't export: the title poster instead
+          }
+          return {
+            blob,
+            name: `rasa-hype-${slug}.png`,
+            text: `${x.title}${x.creator ? ` by ${x.creator}` : ""}? Not ${just}. ${verdict[0].toUpperCase() + verdict.slice(1)}. From @${curator.user}'s pocket museum: ${SITE_URL}`,
+            alt: `A poster for ${x.title}: not ${just}, ${verdict}`,
+          };
+        });
+      }
 
       // ---------- Your rasa: the nine feelings of Indian art, read from your cards ----------
       // Tag what each card left you with. The rasa most of them share is yours, drawn as a lotus for Stories.
