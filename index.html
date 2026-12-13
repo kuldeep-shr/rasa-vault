@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <title>Rasa · Digital Vault</title>
     <meta name="description" content="Rasa is a pocket museum for the music, books, web series and movies that moved you." />
-    <meta name="theme-color" content="#111111" />
+    <meta name="theme-color" content="#2a2df4" />
     <!-- Link previews on LinkedIn, Reddit, WhatsApp, X and others -->
     <link rel="canonical" href="https://kuldeep-shr.github.io/rasa-vault/" />
     <meta property="og:type" content="website" />
@@ -18,22 +18,22 @@
     <meta property="og:image:height" content="640" />
     <meta property="og:image:alt" content="The Rasa sign beside four cards: Music, Book, Web Series and Movie" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='6' width='88' height='88' rx='20' fill='%23FFC900' stroke='%23111' stroke-width='8'/><text x='50' y='70' font-size='56' font-weight='700' font-family='Arial' text-anchor='middle' fill='%23111'>R</text></svg>" />
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='6' y='6' width='88' height='88' rx='20' fill='%23DCF54B' stroke='%2314105A' stroke-width='8'/><text x='50' y='70' font-size='56' font-weight='700' font-family='Arial' text-anchor='middle' fill='%23111'>R</text></svg>" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,800&display=swap" rel="stylesheet" />
 
     <style>
       :root {
-        --ink: #111; --paper: #fbf8f1; --pink: #ff90e8; --mint: #23a094; --orange: #ff5c00;
-        --blue: #90a8ff; --yellow: #ffc900; --purple: #b185db;
-        --bg: #e2dcd0; --dots: rgba(17, 17, 17, 0.18);
+        --ink: #14105a; --paper: #f6f2e6; --pink: #f48cc4; --mint: #9bcb3b; --orange: #36a9f0;
+        --blue: #36a9f0; --yellow: #dcf54b; --purple: #8f8af8;
+        --bg: #2a2df4; --dots: rgba(246, 242, 230, 0.1);
         --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
         /* Side gutter: widens on bigger screens and keeps clear of notches in landscape */
         --gutter: max(clamp(16px, 3vw, 40px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
         /* Chunky arrow cursors: yellow by default, pink over anything clickable */
-        --cur: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M3 3l11 26 4-11 11-4z' fill='%23FFC900' stroke='%23111' stroke-width='3' stroke-linejoin='round'/></svg>") 3 3, auto;
-        --cur-hot: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M3 3l11 26 4-11 11-4z' fill='%23FF90E8' stroke='%23111' stroke-width='3' stroke-linejoin='round'/></svg>") 3 3, pointer;
+        --cur: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M3 3l11 26 4-11 11-4z' fill='%23DCF54B' stroke='%2314105A' stroke-width='3' stroke-linejoin='round'/></svg>") 3 3, auto;
+        --cur-hot: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><path d='M3 3l11 26 4-11 11-4z' fill='%23F48CC4' stroke='%2314105A' stroke-width='3' stroke-linejoin='round'/></svg>") 3 3, pointer;
         /* Doodle wallpaper, defined once and used as a mask */
         --doodle: url("data:image/svg+xml;utf8,<svg width='400' height='400' xmlns='http://www.w3.org/2000/svg' stroke='black' stroke-width='14' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M30,30 C60,10 90,60 50,90 C10,120 -10,60 30,30 Z' fill='black'/><path d='M250,200 C280,180 320,220 280,260 C240,300 210,240 250,200 Z' fill='black'/><path d='M150,150 C150,80 250,80 250,150 C250,220 200,200 150,220 Z'/><circle cx='180' cy='130' r='8' fill='black' stroke='none'/><circle cx='220' cy='130' r='8' fill='black' stroke='none'/><path d='M180,160 Q200,190 220,160'/><rect x='300' y='50' width='80' height='120' rx='40'/><circle cx='325' cy='90' r='8' fill='black' stroke='none'/><circle cx='355' cy='90' r='8' fill='black' stroke='none'/><path d='M330,130 h20' stroke-width='10'/><path d='M0,200 C50,200 80,250 80,300 C80,350 50,400 0,400'/><circle cx='40' cy='260' r='8' fill='black' stroke='none'/><circle cx='40' cy='320' r='8' fill='black' stroke='none'/><path d='M100,50 C120,50 140,30 140,10'/><path d='M200,10 C200,50 280,50 280,10'/><path d='M380,200 C320,200 320,300 380,300'/><path d='M100,280 C150,250 200,320 150,380 C100,350 50,380 100,280 Z'/><path d='M150,320 Q125,350 150,380'/><path d='M30,150 Q60,120 90,150 T150,150'/><path d='M50,250 L80,280 L110,250 L140,280'/><path d='M280,350 Q320,380 350,320 T400,350'/><path d='M200,380 Q220,350 240,380 T280,380'/><path d='M320,250 L350,250'/><path d='M350,280 L320,280'/><circle cx='100' cy='100' r='8' fill='black' stroke='none'/><circle cx='120' cy='120' r='8' fill='black' stroke='none'/><circle cx='380' cy='100' r='8' fill='black' stroke='none'/><circle cx='360' cy='130' r='8' fill='black' stroke='none'/><circle cx='200' cy='280' r='8' fill='black' stroke='none'/><path d='M250,90 A20,20 0 0,1 290,90'/></svg>");
       }
@@ -47,11 +47,12 @@
         cursor: var(--cur); transition: background-color 0.5s ease; -webkit-font-smoothing: antialiased;
         -webkit-tap-highlight-color: transparent; /* buttons have their own press effect instead of the browser's tap flash */
       }
+      body { background-image: radial-gradient(rgba(246, 242, 230, 0.07) 1px, transparent 1.4px); background-size: 7px 7px; }
+      /* The ad-poster shapes: a zigzag cluster top left, stripes and a green moon on the right. Hero only, the rest stays calm */
       body::before {
-        content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-        background: var(--dots); transition: background-color 0.5s ease;
-        -webkit-mask-image: var(--doodle); mask-image: var(--doodle);
-        -webkit-mask-size: 400px; mask-size: 400px;
+        content: ""; position: absolute; top: 54px; left: 0; right: 0; height: 520px; z-index: -1; pointer-events: none;
+        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 260' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M-30 30 L50 140 L130 30 L210 140 L290 30' stroke='%23DCF54B' stroke-width='40'/><path d='M250 -20 L320 90 L390 -20 L460 90' stroke='%2336A9F0' stroke-width='26'/><path d='M300 205 L345 125 L385 215 Z' fill='%23F48CC4'/><path d='M440 185 L465 140 L492 192 Z' fill='%23DCF54B'/></svg>") left top / min(520px, 60vw) auto no-repeat,
+          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 380' fill='none' stroke-linecap='round'><g stroke='%23F48CC4' stroke-width='13'><path d='M95 20H240M85 52H240M95 84H240M85 116H240M95 148H240M85 180H240'/></g><circle cx='205' cy='310' r='80' fill='%239BCB3B'/><circle cx='60' cy='300' r='34' stroke='%23F6F2E6' stroke-width='10'/></svg>") right 40px / min(220px, 26vw) auto no-repeat;
       }
       button, input, textarea { font: inherit; color: inherit; }
       button { padding: 0; background: none; border: 0; }
@@ -90,49 +91,41 @@
 
       /* ---------- Marquee (two identical halves = seamless loop) ---------- */
       .marquee {
-        overflow: hidden; padding: 12px 0; background: var(--ink); border-bottom: 4px solid var(--ink);
+        overflow: hidden; padding: 12px 0; background: var(--yellow); border-bottom: 3px solid var(--ink);
         font-size: clamp(15px, 2vw, 21px); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
       }
       .mq-track { display: flex; width: max-content; animation: marquee 50s linear infinite; }
       @media (hover: hover) { .marquee:hover .mq-track { animation-play-state: paused; } }
       .mq-half { display: flex; flex-shrink: 0; align-items: center; }
-      .mq-half span { padding: 0 20px; color: var(--yellow); white-space: nowrap; }
-      .mq-half span:nth-of-type(4n + 2) { color: var(--pink); }
-      .mq-half span:nth-of-type(4n + 3) { color: var(--blue); }
-      .mq-half span:nth-of-type(4n) { color: #fff; }
-      .mq-half i { color: #fff; font-style: normal; }
+      .mq-half span { padding: 0 20px; color: var(--ink); white-space: nowrap; }
+      .mq-half i { color: var(--ink); font-style: normal; }
       @keyframes marquee { to { transform: translateX(-50%); } }
 
-      /* ---------- Hanging sign ---------- */
-      .hero { display: flex; flex-direction: column; align-items: center; padding: 46px 0 30px; }
-      .rod { position: relative; width: min(240px, 100% - 24px); height: 12px; background: var(--ink); border-radius: 99px; }
-      .rod::before, .rod::after { content: ""; position: absolute; top: -4px; width: 20px; height: 20px; background: var(--ink); border-radius: 50%; }
-      .rod::before { left: -8px; }
-      .rod::after { right: -8px; }
+      /* ---------- Poster hero: RASA on a torn lime highlight ---------- */
+      .hero { display: flex; flex-direction: column; align-items: center; padding: 74px 0 30px; }
+      .rod, .hook { display: none; }
       .sign {
-        position: relative; margin-top: 16px; padding: 28px 52px 20px; text-align: center;
-        background: var(--yellow); border: 3px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink);
-        transform: rotate(6deg); transform-origin: 50% -16px; transition: transform 0.7s var(--spring);
+        --torn: polygon(1% 5%, 12% 0, 30% 4%, 52% 0, 71% 3%, 88% 0, 99% 4%, 100% 32%, 98% 64%, 100% 96%, 84% 100%, 63% 96%, 41% 100%, 20% 97%, 2% 100%, 0 70%, 2% 38%);
+        position: relative; padding: 22px 46px 16px; text-align: center; color: var(--ink); background: var(--yellow);
+        clip-path: var(--torn); transform: rotate(-3deg); transition: transform 0.5s var(--spring);
       }
-      @media (hover: hover) { .sign:hover { transform: rotate(0deg); } }
-      .sign.swing { animation: swing 1.6s ease-out; }
-      @keyframes swing {
-        0% { transform: rotate(6deg); } 18% { transform: rotate(-14deg); } 36% { transform: rotate(10deg); }
-        54% { transform: rotate(-6deg); } 72% { transform: rotate(3deg); } 100% { transform: rotate(6deg); }
+      @media (hover: hover) { .sign:hover { transform: rotate(0deg) scale(1.03); } }
+      .sign.swing { animation: swing 1.2s var(--spring); }
+      @keyframes swing { 0% { transform: rotate(-3deg) scale(0.6); } 60% { transform: rotate(2deg) scale(1.05); } 100% { transform: rotate(-3deg); } }
+      .sign h1 {
+        font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: clamp(4.2rem, 15vw, 8rem); font-weight: 800;
+        line-height: 0.82; letter-spacing: -0.045em; text-transform: uppercase;
       }
-      .hook { position: absolute; top: -24px; width: 12px; height: 32px; border: 3px solid var(--ink); border-radius: 6px; }
-      .hook.l { left: 44px; }
-      .hook.r { right: 44px; }
-      .sign h1 { font-size: clamp(3rem, 10vw, 4.6rem); line-height: 0.9; letter-spacing: -0.03em; text-transform: uppercase; }
       .open {
         display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; padding-top: 8px;
         border-top: 3px solid var(--ink); font-size: 12px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
       }
-      .dot { width: 11px; height: 11px; background: #ff3b3b; border: 2px solid var(--ink); border-radius: 50%; animation: blink 1.4s ease-in-out infinite; }
-      @keyframes blink { 50% { background: #ffd1d1; } }
+      .dot { width: 11px; height: 11px; background: var(--pink); border: 2px solid var(--ink); border-radius: 50%; animation: blink 1.4s ease-in-out infinite; }
+      @keyframes blink { 50% { background: var(--paper); } }
       .tagline {
-        margin-top: 34px; padding: 8px 14px; background: var(--ink); color: #fff; border-radius: 8px;
-        box-shadow: 4px 4px 0 var(--pink); font-weight: 600; text-align: center; transform: rotate(-2deg);
+        max-width: 15em; margin-top: 30px; color: var(--paper); text-align: center; transform: rotate(-2deg);
+        font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: clamp(24px, 3.6vw, 38px); font-style: italic;
+        font-weight: 800; line-height: 1; letter-spacing: -0.03em;
       }
 
       /* ---------- Toolbar ---------- */
@@ -333,13 +326,13 @@
       .empty h2 { font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
       .empty p { max-width: 380px; color: #444; font-weight: 500; }
       .empty .btn { margin-top: 10px; }
-      .hint { margin-top: 48px; color: #333; font-size: 13px; font-weight: 600; text-align: center; }
+      .hint { margin-top: 48px; color: var(--paper); font-size: 13px; font-weight: 600; text-align: center; }
       .hint kbd { margin: 0 2px; }
 
       /* ---------- Rooms: each shelf's cards hang together in a room of their own ---------- */
       /* The sign: the shelf's icon on a tile, the room's name, how many pieces it holds and what the room feels like */
       .room { display: grid; gap: 30px; }
-      .room-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; border-bottom: 3px solid var(--ink); }
+      .room-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; border-bottom: 3px solid var(--paper); }
       .room-tile {
         display: grid; place-items: center; flex-shrink: 0; width: 58px; height: 58px; background: var(--c);
         border: 3px solid var(--ink); border-radius: 16px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-4deg);
@@ -347,9 +340,9 @@
       .room-tile > span { display: grid; place-items: center; width: 42px; height: 42px; background: #fff; border: 2px solid var(--ink); border-radius: 50%; }
       .room-tile svg { width: 30px; height: 30px; }
       .room.arrived .room-tile { animation: hop 0.6s var(--spring) 0.3s; } /* a new piece just came in */
-      .room-title { display: grid; min-width: 0; }
+      .room-title { display: grid; min-width: 0; color: var(--paper); }
       .room-kind { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
-      .room-name { font-size: clamp(24px, 3.2vw, 32px); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+      .room-name { font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
       .room-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
       .room-count, .room-mood { padding: 4px 12px; border: 2px solid var(--ink); border-radius: 99px; font-weight: 700; white-space: nowrap; }
       .room-count { background: var(--paper); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; }
@@ -455,7 +448,7 @@
       .pet.asleep svg { animation-duration: 4.5s; }
       .pet.hop { animation: hop 0.6s var(--spring); }
       .pet.shake { animation: shake 0.5s; }
-      .pet-body { fill: var(--pet, #ffc900); transition: fill 0.4s; }
+      .pet-body { fill: var(--pet, #dcf54b); transition: fill 0.4s; }
       .sprout { transform-origin: 40px 17px; animation: sway 3s ease-in-out infinite; }
       .eye { transform-box: fill-box; transform-origin: center; transition: transform 0.08s; }
       .pet.blink .eye, .pet.asleep .eye { transform: scaleY(0.12); }
@@ -549,9 +542,9 @@
       .hero-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin-top: 22px; }
       .about-link {
         padding: 2px 6px; border-radius: 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.12em;
-        text-transform: uppercase; text-decoration: underline 2px; text-underline-offset: 5px;
+        color: var(--paper); text-transform: uppercase; text-decoration: underline 2px; text-underline-offset: 5px;
       }
-      @media (hover: hover) { .about-link:hover { background: var(--yellow); } }
+      @media (hover: hover) { .about-link:hover { background: var(--yellow); color: var(--ink); } }
       .about { margin-top: 80px; margin-bottom: 40px; scroll-margin-top: 24px; }
       .about-in {
         padding: clamp(24px, 5vw, 52px); background: var(--paper); border: 3px solid var(--ink); border-radius: 22px;
@@ -1304,14 +1297,14 @@
       // ---------- Config ----------
       // room: where the shelf's cards hang together in the museum; piece: what its empty frame is waiting for
       const CATS = {
-        music: { label: "Music", one: "Music", room: "The Listening Room", piece: "record", color: "#FF90E8", bg: "#e8bee2", dots: "rgba(255,144,232,.5)" },
-        book: { label: "Books", one: "Book", room: "The Reading Room", piece: "book", color: "#23A094", bg: "#a3dcd4", dots: "rgba(35,160,148,.35)" },
-        series: { label: "Web Series", one: "Web Series", room: "The Binge Lounge", piece: "series", color: "#90A8FF", bg: "#bdc9ed", dots: "rgba(144,168,255,.4)" },
-        movie: { label: "Movies", one: "Movie", room: "The Screening Room", piece: "movie", color: "#FF5C00", bg: "#e8c3b0", dots: "rgba(255,92,0,.25)" },
+        music: { label: "Music", one: "Music", room: "The Listening Room", piece: "record", color: "#F48CC4", bg: "#2a2df4", dots: "rgba(244,140,196,.22)" },
+        book: { label: "Books", one: "Book", room: "The Reading Room", piece: "book", color: "#9BCB3B", bg: "#2a2df4", dots: "rgba(155,203,59,.22)" },
+        series: { label: "Web Series", one: "Web Series", room: "The Binge Lounge", piece: "series", color: "#36A9F0", bg: "#2a2df4", dots: "rgba(54,169,240,.3)" },
+        movie: { label: "Movies", one: "Movie", room: "The Screening Room", piece: "movie", color: "#DCF54B", bg: "#2a2df4", dots: "rgba(220,245,75,.18)" },
       };
       const inRoom = (k) => CATS[k].room.replace(/^The /, "the "); // mid-sentence: "Hung in the Reading Room"
-      const ALL = { bg: "#e2dcd0", dots: "rgba(17,17,17,.18)" };
-      const COLORS = ["#FF90E8", "#23A094", "#90A8FF", "#FF5C00", "#FFC900", "#B185DB"]; // confetti
+      const ALL = { bg: "#2a2df4", dots: "rgba(246,242,230,.1)" };
+      const COLORS = ["#F48CC4", "#9BCB3B", "#36A9F0", "#DCF54B", "#F6F2E6", "#8F8AF8"]; // confetti
       const RATE_WORDS = ["Not rated yet", "Meh", "Fine", "Good", "Great", "Obsessed"];
       // The nine rasas of Indian art: the feelings a work can leave in you. Each colour follows the Natya Shastra's
       // (Veera's is read as saffron; Shanta's is given as white or pale blue, and pale blue keeps it apart from Hasya's white).
@@ -1651,7 +1644,7 @@
         const t = CATS[f] || ALL;
         document.documentElement.style.setProperty("--bg", t.bg);
         document.documentElement.style.setProperty("--dots", t.dots);
-        pet.style.setProperty("--pet", CATS[f]?.color || "#FFC900");
+        pet.style.setProperty("--pet", CATS[f]?.color || "#DCF54B");
         render();
         showFilter();
         if (!quiet) toast(SHELF_TALK[f]);
@@ -3123,7 +3116,7 @@
         ctx.translate(cx, sy - 16 * s);
         ctx.rotate((6 * Math.PI) / 180);
         ctx.translate(-cx, -(sy - 16 * s));
-        slab(ctx, sx, sy, sw, sh, 16 * s, { fill: "#FFC900", line: 3 * s, shadow: 6 * s });
+        slab(ctx, sx, sy, sw, sh, 16 * s, { fill: "#DCF54B", line: 3 * s, shadow: 6 * s });
         ctx.lineWidth = 3 * s;
         ctx.strokeStyle = INK;
         for (const hx of [sx + 47 * s, sx + sw - 59 * s]) {
@@ -3174,7 +3167,7 @@
       // "Made with Rasa" and the link, kept above the strip where Stories put the reply bar
       function drawFooter(ctx, say = "MADE WITH RASA ✦ MAKE YOURS, IT'S FREE") {
         const cx = SW / 2, link = `${SITE} ↗`, ls = 34, lw = textWidth(ctx, link, 700, ls) + 56, lh = 78;
-        write(ctx, say, cx, 1592, { size: 21, track: 0.16 });
+        write(ctx, say, cx, 1592, { size: 21, track: 0.16, color: "#f6f2e6" }); // cream on the blue
         slab(ctx, cx - lw / 2, 1624, lw, lh, 14, { line: 4, shadow: 7 });
         write(ctx, link, cx, 1624 + lh / 2 + 1, { size: ls });
       }
