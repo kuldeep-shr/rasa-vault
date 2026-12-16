@@ -984,6 +984,68 @@
       .tour-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 16px; }
       .tour-acts .btn { flex: 1 1 auto; } /* side by side when they fit, full width when they wrap */
 
+      /* ---------- Leave a card: an engraved calling card with a card's title as a riddle ---------- */
+      .lc-dlg { --c: var(--paper); width: min(460px, 100% - 2 * var(--edge)); }
+      .lc-body { --s: 32px; }
+      .lc-body.small { --s: 26px; }
+      .lc-body.tiny { --s: 21px; }
+      .lc-intro, .lc-fine, .lc-say, .lc-time { font-size: 13px; font-weight: 600; line-height: 1.45; text-align: center; }
+      .lc-intro { font-size: 14px; }
+      .lc-fine { color: #555; font-weight: 500; }
+      .lc-say { min-height: 1.45em; }
+      .lc-time { font-size: 14px; }
+      .lc-card {
+        display: grid; justify-items: center; gap: 6px; margin: 4px 4px 8px; padding: 16px 16px 14px; color: #1d1a16; text-align: center;
+        background: #fbf7ea; border: 2px solid var(--ink); border-radius: 6px; transform: rotate(-1deg);
+        box-shadow: inset 0 0 0 7px #fbf7ea, inset 0 0 0 8.5px rgba(29, 26, 22, 0.45), 5px 5px 0 var(--ink);
+        font-family: Baskerville, "Baskerville Old Face", "Libre Baskerville", Georgia, serif;
+      }
+      .lc-hat { width: 46px; height: 29px; }
+      .lc-from { font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: #6b4a24; }
+      .lc-name { font-size: 26px; font-variant: small-caps; letter-spacing: 0.04em; line-height: 1.05; overflow-wrap: anywhere; }
+      .lc-answer { font-size: 28px; font-weight: 400; line-height: 1.1; overflow-wrap: anywhere; }
+      .lc-clue { font-size: 15px; font-style: italic; line-height: 1.35; }
+      .lc-stars { color: #a9802a; font-size: 14px; letter-spacing: 0.15em; }
+      .lc-motto { margin-top: 4px; padding-top: 8px; border-top: 1px solid rgba(29, 26, 22, 0.3); color: #6b4a24; font-size: 12.5px; font-style: italic; }
+      .lc-count { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+      .lc-jumble, .lc-tiles, .lc-slots { display: flex; flex-wrap: wrap; justify-content: center; gap: 5px; }
+      .lc-slots { gap: 8px 14px; margin: 6px 0 2px; }
+      .lc-word { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+      .lc-jumble span, .lc-tile, .lc-slot, .lc-fixed {
+        display: grid; place-items: center; min-width: var(--s); height: calc(var(--s) * 1.2); padding: 0 3px; color: var(--ink);
+        font-family: "Space Grotesk", system-ui, sans-serif; font-size: calc(var(--s) * 0.56); font-weight: 700;
+      }
+      .lc-jumble span, .lc-tile, .lc-slot { border: 2px solid var(--ink); border-radius: 7px; }
+      .lc-jumble span, .lc-tile { background: var(--yellow); box-shadow: 2px 2px 0 var(--ink); }
+      .lc-jumble span:nth-child(3n + 1) { rotate: -4deg; }
+      .lc-jumble span:nth-child(3n) { rotate: 3deg; }
+      .lc-fixed { min-width: 0; padding: 0; }
+      .lc-slot { background: #fff; transition: transform 0.2s var(--spring), background-color 0.15s; }
+      .lc-slot:empty { background: rgba(255, 255, 255, 0.55); border-style: dashed; }
+      .lc-slot.given { background: var(--blue); }
+      .lc-tile { transition: transform 0.15s, box-shadow 0.15s; }
+      @media (hover: hover) { .lc-tile:hover { transform: translate(-1px, -2px) rotate(-4deg); box-shadow: 3px 4px 0 var(--ink); } }
+      .lc-tile:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+      .lc-tile.used { visibility: hidden; }
+      .lc-clock { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 12px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+      .lc-clock b { font-size: 22px; font-variant-numeric: tabular-nums; letter-spacing: 0; transition: color 0.3s; }
+      .lc-clock.late b { color: #a86a00; }
+      .lc-clock.lost b { color: #b3261e; }
+      .lc-tools { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+      .lc-guess { display: flex; gap: 8px; }
+      .lc-guess .inp { padding: 8px 11px; font-size: 15px; }
+      .dlg-body .lc-tools .btn, .dlg-body .lc-guess .btn { width: auto; margin: 0; padding: 8px 12px; font-size: 12px; }
+      .lc-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
+      .dlg-body .lc-acts .btn { margin: 0; padding: 14px 10px; font-size: 14px; white-space: normal; }
+      .lc-stamp {
+        margin-top: 6px; padding: 5px 12px; color: #b3261e; border: 4px double #b3261e; border-radius: 6px; rotate: -5deg;
+        font-family: "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
+        animation: lc-stamp 0.45s 0.2s cubic-bezier(0.2, 1.5, 0.4, 1) backwards;
+      }
+      @keyframes lc-stamp { from { opacity: 0; scale: 2.2; } }
+      .lc-acts .nw { white-space: nowrap; }
+      @media (max-width: 380px) { .lc-acts { grid-auto-flow: row; } }
+
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
           animation-duration: 0.01ms !important; animation-iteration-count: 1 !important;
@@ -1213,6 +1275,15 @@
           <a class="btn yellow" id="shareSave" href="#" download="rasa-shelf.png">Save image ↓</a>
         </div>
       </div>
+    </dialog>
+
+    <!-- Leave a card: any card goes out as a riddle on a calling card, the way Lupin signs his -->
+    <dialog id="lcDlg" class="lc-dlg" aria-labelledby="lcTitle">
+      <div class="dlg-bar">
+        <h2 id="lcTitle">Leave a card</h2>
+        <button class="x" id="lcClose" type="button" aria-label="Close">✕</button>
+      </div>
+      <div class="dlg-body lc-body" id="lcBody"></div>
     </dialog>
 
     <!-- Your rasa: tag what each card left you with, then Rasa reads yours as a picture -->
@@ -1619,7 +1690,7 @@
                   </div>` : ""}
                   <p class="note">${x.note ? esc(x.note) : "<em>No note yet. What made it stick?</em>"}</p>
                   <div class="rate" role="group" aria-label="Rating">${stars}</div>
-                  <div class="acts"><button class="btn sm" type="button" data-act="edit">Edit</button><button class="btn sm yellow" type="button" data-act="hype">Hype it ✦</button>${img || !AUTO_PHOTOS ? "" : '<button class="btn sm" type="button" data-act="auto">Find photo ✦</button>'}</div>
+                  <div class="acts"><button class="btn sm" type="button" data-act="edit">Edit</button><button class="btn sm yellow" type="button" data-act="hype">Hype it ✦</button><button class="btn sm" type="button" data-act="card">Leave a card 🎩</button>${img || !AUTO_PHOTOS ? "" : '<button class="btn sm" type="button" data-act="auto">Find photo ✦</button>'}</div>
                 </div>
               </div>
             </div>
@@ -2279,6 +2350,7 @@
         else if (act === "auto") autoPhoto(id);
         else if (act === "photo") pickPhotoFor(id);
         else if (act === "hype") hypeCard(id);
+        else if (act === "card") leaveCard(id);
         else if (act === "rate") rate(id, Number(actEl.dataset.v));
         else flip(card);
       });
@@ -2312,7 +2384,7 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (dlg.open || shareDlg.open || rasaDlg.open || curDlg.open || tour.open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
+        if (dlg.open || shareDlg.open || rasaDlg.open || curDlg.open || tour.open || lcDlg.open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
         const k = e.key.toLowerCase();
         if (k === "/") {
           e.preventDefault();
@@ -3517,6 +3589,385 @@
         });
       }
 
+      // ---------- Leave a card: any card as a riddle, signed the way Lupin signs his ----------
+      // In the Holmes & Lupin serial, Lupin's calling card reads "Paul Sernine": every letter of Arsène Lupin, in the
+      // wrong order. Any card can go out like that. The link holds its title, creator, shelf, rasa and stars (never the
+      // note), lightly scrambled and after the #, so none of it reaches a server or the visit counter. Whoever opens it
+      // puts the letters back in order, against the eleven minutes Holmes needed and the twelve Lupin bet on.
+      const lcDlg = $("#lcDlg"), lcBody = $("#lcBody"), lcTitle = $("#lcTitle");
+      const LC_KIND = { music: "A record", book: "A book", series: "A web series", movie: "A movie" };
+      const LC_HOLMES = 660, LC_WAGER = 720; // seconds
+      const LC_MIX = [...new TextEncoder().encode("lupin")]; // keeps the title from showing in the link at a glance, nothing more
+      const LC_TEXT = "I left you a card 🎩 Every letter is true. Only the order is a lie. Can you beat Holmes's 11 minutes?";
+      const LC_WATSON = ["Watson points at a letter.", "“This one, Holmes,” says Watson, for once.", "Watson clears his throat and taps a letter.", "Watson has been reading over your shoulder."];
+      const LC_HAT = `<svg class="lc-hat" viewBox="0 0 64 40" aria-hidden="true"><path d="M19 31 21 5Q32 1 43 5L45 31Z" fill="#1d1a16"/><path d="M20 22h24v5H20z" fill="#8a2f1d"/><ellipse cx="32" cy="32" rx="28" ry="5" fill="#1d1a16"/></svg>`;
+      const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+      const graphemes = (s) => (segmenter ? [...segmenter.segment(s)].map((g) => g.segment) : [...s]);
+      const isLetter = (g) => /[\p{L}\p{N}]/u.test(g);
+      const fold = (g) => g.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase(); // É and e are the same tile
+      const upper = (g) => g.toLocaleUpperCase();
+      const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+      const initials = (s) => s.split(/\s+/).map((w) => graphemes(w).find(isLetter)).filter(Boolean).slice(0, 3).map((g) => `${upper(g)}.`).join(" ");
+      const sizeClass = (n) => (n > 24 ? " tiny" : n > 14 ? " small" : "");
+      const lcWho = (o) => o.name || (o.from ? `@${o.from}` : "A friend");
+      const lcSay = (msg) => {
+        const el = lcBody.querySelector(".lc-say");
+        if (el) el.textContent = msg;
+      };
+      const forgetCardHash = () => location.hash.startsWith("#card=") && history.replaceState(null, "", location.pathname + location.search);
+      let lc = null, lcLink = "", lcTimer = 0; // lc: the riddle being solved
+
+      function packCard(x) {
+        const o = { t: x.title, c: x.creator, k: x.category, r: x.rasa, a: x.after, s: x.rating, u: curator.user, n: curator.name };
+        let bin = "";
+        new TextEncoder().encode(JSON.stringify(o)).forEach((b, i) => (bin += String.fromCharCode(b ^ LC_MIX[i % LC_MIX.length])));
+        return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      }
+      function unpackCard(s) {
+        try {
+          const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
+          const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch, i) => ch.charCodeAt(0) ^ LC_MIX[i % LC_MIX.length])));
+          const title = String(o?.t ?? "").trim().slice(0, 120);
+          if (!Object.hasOwn(CATS, o?.k) || !graphemes(title).some(isLetter)) return null;
+          const rasa = Object.hasOwn(RASAS, o.r) ? o.r : "";
+          return {
+            title,
+            category: o.k,
+            creator: String(o.c ?? "").trim().slice(0, 80),
+            rasa,
+            after: rasa && o.a !== rasa && Object.hasOwn(RASAS, o.a) ? o.a : "",
+            rating: Math.min(5, Math.max(0, Math.round(Number(o.s) || 0))),
+            from: cleanHandle(o.u),
+            name: String(o.n ?? "").trim().slice(0, 40),
+          };
+        } catch {
+          return null;
+        }
+      }
+
+      // The letters in a new order: never the right one, when the title has another
+      function scramble(letters) {
+        const a = [...letters], right = letters.map(fold).join("");
+        for (let tries = 0; tries < 12; tries++) {
+          for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          if (a.map(fold).join("") !== right) break;
+        }
+        return a;
+      }
+
+      // The card itself: who left it, a clue from the shelf, the rasa and the creator's initials, the stars, then inner
+      function lcCardHTML(o, inner) {
+        const r = RASAS[o.rasa];
+        const clue = `${LC_KIND[o.category]}${r ? ` that left me with ${r.sym} ${r.en}` : ""}${o.creator ? `, by ${initials(o.creator)}` : ""}`;
+        return `
+          <div class="lc-card">
+            ${LC_HAT}
+            <p class="lc-from">With the compliments of</p>
+            <p class="lc-name">${esc(lcWho(o))}</p>
+            <p class="lc-clue">${esc(clue)}</p>
+            ${o.rating ? `<p class="lc-stars"><span aria-hidden="true">${"★".repeat(o.rating)}${"☆".repeat(5 - o.rating)}</span><span class="sr">${o.rating} of 5 stars</span></p>` : ""}
+            ${inner}
+            <p class="lc-motto">Every letter is true. Only the order is a lie.</p>
+          </div>`;
+      }
+
+      // Your side: the card as it will arrive, and a link to send
+      function leaveCard(id) {
+        pull();
+        const x = vault.find((v) => v.id === id);
+        if (!x) return render(false); // removed in another tab
+        const letters = graphemes(x.title).filter(isLetter);
+        if (!letters.length) return toast("That title has no letters to scramble", null, "o");
+        const words = x.title.split(/\s+/).filter((w) => graphemes(w).some(isLetter)).length;
+        lcLink = `${SITE_URL}?ref=lupin-card#card=${packCard(x)}`;
+        lc = null;
+        clearInterval(lcTimer);
+        lcDlg.dataset.mode = "leave";
+        lcTitle.textContent = "Leave a card";
+        lcBody.className = `dlg-body lc-body${sizeClass(letters.length)}`;
+        lcBody.innerHTML = `
+          <p class="lc-intro">Lupin signs his cards <i>Paul Sernine</i>: every letter of <i>Arsène Lupin</i>, in the wrong order. Send “${esc(x.title)}” the same way. Can a friend put it back faster than Holmes?</p>
+          ${lcCardHTML(
+            { ...x, from: curator.user, name: curator.name },
+            `<p class="lc-jumble">${scramble(letters).map((g) => `<span>${esc(upper(g))}</span>`).join("")}</p>
+            <p class="lc-count">${letters.length} letter${letters.length === 1 ? "" : "s"} · ${words} word${words === 1 ? "" : "s"}</p>`
+          )}
+          <p class="lc-fine">The link carries the title, creator, shelf, rasa and stars, hidden in the riddle. Your note stays here.</p>
+          <div class="lc-acts">
+            ${navigator.share ? '<button class="btn mint" type="button" data-lc="send">Send it ↗</button>' : ""}
+            <button class="btn yellow" type="button" data-lc="copy">Copy link</button>
+          </div>
+          <p class="lc-say" role="status" aria-live="polite"></p>`;
+        lcDlg.showModal();
+      }
+
+      async function sendCard() {
+        try {
+          await navigator.share({ title: "A card for you 🎩", text: LC_TEXT, url: lcLink });
+          lcSay("Sent! Now we wait for the detective ✦");
+          count("left-card", true);
+        } catch (e) {
+          if (e.name !== "AbortError") copyCard();
+        }
+      }
+      async function copyCard() {
+        try {
+          await navigator.clipboard.writeText(lcLink);
+          lcSay("Link copied! Send it to someone who'd love it 🎩");
+          count("left-card", true);
+        } catch {
+          // No clipboard here: the link, selected, to copy by hand
+          const say = lcBody.querySelector(".lc-say");
+          say.innerHTML = `<input class="inp" readonly value="${esc(lcLink)}" aria-label="The card's link" />`;
+          say.querySelector("input").select();
+        }
+      }
+
+      // Their side: the card, a blank for every letter (word by word, other characters as they are) and the tiles
+      function openRiddle(o) {
+        const answer = graphemes(o.title).filter(isLetter);
+        lc = { o, answer, tiles: scramble(answer), fill: answer.map(() => -1), given: new Set(), hints: 0, start: Date.now(), done: false, said: 0 };
+        let j = 0;
+        const slots = o.title
+          .split(/\s+/)
+          .filter(Boolean)
+          .map((w) => `<span class="lc-word">${graphemes(w).map((g) => (isLetter(g) ? `<button class="lc-slot" type="button" data-slot="${j++}"></button>` : `<span class="lc-fixed" aria-hidden="true">${esc(g)}</span>`)).join("")}</span>`)
+          .join("");
+        lcDlg.dataset.mode = "solve";
+        lcTitle.textContent = "A card for you";
+        lcBody.className = `dlg-body lc-body${sizeClass(answer.length)}`;
+        lcBody.innerHTML = `
+          <p class="lc-intro">${esc(lcWho(o))} left you a card. Put the letters back in order.</p>
+          ${lcCardHTML(o, `<div class="lc-slots" role="group" aria-label="Your answer">${slots}</div>`)}
+          <div class="lc-tiles" role="group" aria-label="Letters">${lc.tiles.map((g, i) => `<button class="lc-tile" type="button" data-tile="${i}" aria-label="${esc(g)}">${esc(upper(g))}</button>`).join("")}</div>
+          <p class="lc-clock"><span><b>0:00</b> on the clock</span><span>Holmes 11:00 · Lupin bet 12:00</span></p>
+          <div class="lc-tools">
+            <button class="btn sm" type="button" data-lc="hint">Ask Watson 🔍</button>
+            <button class="btn sm" type="button" data-lc="shuffle">Shuffle</button>
+            <button class="btn sm" type="button" data-lc="clear">Clear</button>
+            <button class="btn sm" type="button" data-lc="give">Give up</button>
+          </div>
+          <form class="lc-guess"><input class="inp" id="lcGuess" maxlength="160" placeholder="Or type the title" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Type the title" /><button class="btn sm" type="submit">Check</button></form>
+          <p class="lc-say" role="status" aria-live="polite"></p>`;
+        paintSlots();
+        clearInterval(lcTimer);
+        lcTimer = setInterval(tick, 1000);
+        if (!lcDlg.open) lcDlg.showModal();
+        count("card-opened", true);
+        petMood("grin");
+        hop();
+      }
+
+      const lcRight = (j) => lc.fill[j] >= 0 && fold(lc.tiles[lc.fill[j]]) === fold(lc.answer[j]);
+      function paintSlots() {
+        lcBody.querySelectorAll("[data-slot]").forEach((b) => {
+          const j = Number(b.dataset.slot), t = lc.fill[j], given = lc.given.has(j);
+          b.textContent = t < 0 ? "" : upper(lc.tiles[t]);
+          b.classList.toggle("given", given);
+          b.setAttribute("aria-label", t < 0 ? `Letter ${j + 1}, empty` : `Letter ${j + 1}, ${lc.tiles[t]}${given ? ", from Watson" : ", press to take it back"}`);
+        });
+        lcBody.querySelectorAll("[data-tile]").forEach((b) => {
+          const used = lc.fill.includes(Number(b.dataset.tile));
+          b.classList.toggle("used", used);
+          b.disabled = used;
+        });
+      }
+      // After a move: keep the keyboard on a tile, and check once every blank is filled
+      function afterMove(focusFrom) {
+        paintSlots();
+        if (focusFrom && document.activeElement === focusFrom && focusFrom.disabled) {
+          const free = [...lcBody.querySelectorAll(".lc-tile:not(.used)")];
+          (free.find((b) => b.compareDocumentPosition(focusFrom) & Node.DOCUMENT_POSITION_PRECEDING) || free[0] || $("#lcGuess"))?.focus();
+        }
+        if (!lc.fill.includes(-1)) check();
+        else lcSay("");
+      }
+      function place(t) {
+        const j = lc.fill.indexOf(-1);
+        if (lc.done || j < 0 || lc.fill.includes(t)) return;
+        lc.fill[j] = t;
+        afterMove(lcBody.querySelector(`[data-tile="${t}"]`));
+      }
+      function takeBack(j) {
+        if (lc.done || lc.given.has(j) || lc.fill[j] < 0) return;
+        lc.fill[j] = -1;
+        paintSlots();
+        lcSay("");
+      }
+      const shake = (el) => !reduce && el?.animate([{ translate: "-6px 0" }, { translate: "6px 0" }, { translate: "0 0" }], { duration: 300 });
+      function check() {
+        if (lc.answer.every((_, j) => lcRight(j))) return solved();
+        lcSay("Not quite. Every letter is true. Only the order is a lie.");
+        shake(lcBody.querySelector(".lc-slots"));
+      }
+      // Watson puts the next letter right: from the spare tiles, or from a blank where it doesn't belong
+      function hint() {
+        if (lc.done) return;
+        const j = lc.answer.findIndex((_, k) => !lc.given.has(k) && !lcRight(k));
+        if (j < 0) return;
+        const want = fold(lc.answer[j]);
+        lc.fill[j] = -1;
+        let t = lc.tiles.findIndex((g, i) => fold(g) === want && !lc.fill.includes(i));
+        if (t < 0) {
+          const k = lc.fill.findIndex((i, k) => i >= 0 && !lc.given.has(k) && !lcRight(k) && fold(lc.tiles[i]) === want);
+          if (k < 0) return;
+          t = lc.fill[k];
+          lc.fill[k] = -1;
+        }
+        lc.fill[j] = t;
+        lc.given.add(j);
+        lc.hints++;
+        afterMove();
+        if (!lc.done && lc.fill.includes(-1)) lcSay(LC_WATSON[(lc.hints - 1) % LC_WATSON.length]);
+      }
+      function shuffleTiles() {
+        const box = lcBody.querySelector(".lc-tiles"), kids = [...box.children];
+        for (let i = kids.length - 1; i > 0; i--) {
+          const r = Math.floor(Math.random() * (i + 1));
+          [kids[i], kids[r]] = [kids[r], kids[i]];
+        }
+        box.append(...kids);
+      }
+      function clearSlots() {
+        lc.fill = lc.fill.map((t, j) => (lc.given.has(j) ? t : -1));
+        paintSlots();
+        lcSay("");
+      }
+      function guess(s) {
+        const typed = graphemes(s).filter(isLetter).map(fold).join("");
+        if (!typed || lc.done) return;
+        if (typed === lc.answer.map(fold).join("")) return solved();
+        lcSay("Not quite. Every letter is true. Only the order is a lie.");
+        shake(lcBody.querySelector(".lc-guess"));
+      }
+      function tick() {
+        if (!lc || lc.done) return clearInterval(lcTimer);
+        const s = Math.floor((Date.now() - lc.start) / 1000), el = lcBody.querySelector(".lc-clock");
+        if (!el) return;
+        el.querySelector("b").textContent = clock(s);
+        el.classList.toggle("late", s >= LC_HOLMES && s < LC_WAGER);
+        el.classList.toggle("lost", s >= LC_WAGER);
+        if (s >= LC_HOLMES && lc.said < 1) lcSay("Eleven minutes. Holmes would have it by now…");
+        if (s >= LC_WAGER && lc.said < 2) lcSay("Twelve. Lupin wins his bet, but the card is still yours to read.");
+        lc.said = s >= LC_WAGER ? 2 : s >= LC_HOLMES ? 1 : 0;
+      }
+
+      // The answer on the card, and a stamp for how it went: faster than Holmes, inside Lupin's bet, or after it
+      function solved(gaveUp = false) {
+        lc.done = true;
+        clearInterval(lcTimer);
+        forgetCardHash();
+        const o = lc.o, r = RASAS[o.rasa], s = Math.floor((Date.now() - lc.start) / 1000);
+        const verdict = gaveUp ? "Lupin wins this round" : s < LC_HOLMES ? "Faster than Holmes" : s < LC_WAGER ? "Lupin loses his bet" : "Lupin wins his bet";
+        const hints = lc.hints ? ` with ${lc.hints} hint${lc.hints === 1 ? "" : "s"} from Watson` : "";
+        lcDlg.dataset.mode = "solved";
+        lcTitle.textContent = gaveUp ? "The card, read" : "Solved!";
+        lcBody.className = "dlg-body lc-body";
+        lcBody.innerHTML = `
+          <div class="lc-card">
+            ${LC_HAT}
+            <p class="lc-from">It was</p>
+            <h3 class="lc-answer">${esc(o.title)}</h3>
+            ${o.creator ? `<p class="lc-clue">by ${esc(o.creator)}</p>` : ""}
+            <p class="lc-clue">${esc(LC_KIND[o.category])}${r ? ` that left ${esc(lcWho(o))} with ${r.sym} ${r.en}` : ""}</p>
+            ${o.rating ? `<p class="lc-stars"><span aria-hidden="true">${"★".repeat(o.rating)}${"☆".repeat(5 - o.rating)}</span><span class="sr">${o.rating} of 5 stars</span></p>` : ""}
+            <p class="lc-stamp">${verdict}</p>
+          </div>
+          <p class="lc-time" role="status">${gaveUp ? `Read out after ${clock(s)}${hints}.` : `Solved in ${clock(s)}${hints}.`}</p>
+          <div class="lc-acts">
+            <button class="btn mint" type="button" data-lc="hang"><span>Hang it in <span class="nw">mine ✦</span></span></button>
+            <button class="btn yellow" type="button" data-lc="back"><span>Leave one <span class="nw">back 🎩</span></span></button>
+          </div>
+          <p class="lc-fine">Lupin always leaves a card. He's the gentleman thief of <i>Holmes &amp; Lupin</i>, a serial mystery whose Chapter IV will hang here in Rasa.</p>`;
+        lcBody.querySelector("[data-lc='hang']").focus();
+        if (gaveUp) return;
+        count("card-solved", true);
+        const box = lcDlg.getBoundingClientRect();
+        burst(box.left + box.width / 2, box.top + box.height / 3, 36);
+        petMood("grin");
+        hop();
+      }
+
+      // Put the found piece on your own wall: the card form, filled in, for your own stars, note and rasa
+      function hangFound() {
+        const o = lc?.o;
+        lcDlg.close();
+        if (!o) return;
+        openDialog(null, o.category);
+        fTitle.value = o.title;
+        fCreator.value = o.creator;
+        checkDupe();
+      }
+      // Your turn: a card turned over, its Leave a card button showing
+      function leaveOneBack() {
+        lcDlg.close();
+        q.value = "";
+        if (filter !== "all") setFilter("all", true);
+        else render(false);
+        const card = grid.querySelector(".card");
+        if (!card) return openDialog();
+        if (!card.classList.contains("flipped")) flip(card);
+        spotlight(card, "Leave a card 🎩");
+        toast("Pick any card, flip it, and press Leave a card 🎩");
+      }
+
+      lcBody.addEventListener("click", (e) => {
+        const tile = e.target.closest("[data-tile]");
+        if (tile) return place(Number(tile.dataset.tile));
+        const slot = e.target.closest("[data-slot]");
+        if (slot) return takeBack(Number(slot.dataset.slot));
+        const act = e.target.closest("[data-lc]")?.dataset.lc;
+        if (act === "send") sendCard();
+        else if (act === "copy") copyCard();
+        else if (act === "hint") hint();
+        else if (act === "shuffle") shuffleTiles();
+        else if (act === "clear") clearSlots();
+        else if (act === "give") solved(true);
+        else if (act === "hang") hangFound();
+        else if (act === "back") leaveOneBack();
+      });
+      lcBody.addEventListener("submit", (e) => {
+        e.preventDefault();
+        guess($("#lcGuess").value);
+      });
+      // A keyboard works too: type a letter to place it, Backspace to take the last one back
+      lcDlg.addEventListener("keydown", (e) => {
+        if (lcDlg.dataset.mode !== "solve" || !lc || lc.done || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input")) return;
+        if (e.key === "Backspace") {
+          const j = lc.fill.findLastIndex((t, k) => t >= 0 && !lc.given.has(k));
+          if (j < 0) return;
+          e.preventDefault();
+          takeBack(j);
+        } else if (graphemes(e.key).length === 1 && isLetter(e.key)) {
+          const t = [...lcBody.querySelectorAll(".lc-tile:not(.used)")].map((b) => Number(b.dataset.tile)).find((i) => fold(lc.tiles[i]) === fold(e.key));
+          if (t === undefined) return;
+          e.preventDefault();
+          place(t);
+        }
+      });
+      $("#lcClose").addEventListener("click", () => lcDlg.close());
+      let lcDown = false; // close on a backdrop click, as the other dialogs do
+      lcDlg.addEventListener("pointerdown", (e) => (lcDown = e.target === lcDlg));
+      lcDlg.addEventListener("click", (e) => lcDown && e.target === lcDlg && lcDlg.close());
+      lcDlg.addEventListener("close", () => {
+        clearInterval(lcTimer);
+        if (lcDlg.dataset.mode === "solve" && lc && !lc.done) toast("The card will wait. Open its link again for another go 🎩");
+        forgetCardHash();
+      });
+
+      // A link with #card= opens the riddle, on arrival or when the address changes
+      function openCardFromHash() {
+        const m = /^#card=([\w-]+)$/.exec(location.hash);
+        if (!m) return;
+        const o = unpackCard(m[1]);
+        if (o) return openRiddle(o);
+        forgetCardHash();
+        toast("That card got smudged on the way. Ask for a new one?", null, "o");
+      }
+
       // ---------- Your rasa: the nine feelings of Indian art, read from your cards ----------
       // Tag what each card left you with. The rasa most of them share is yours, drawn as a lotus for Stories.
       const rasaBtn = $("#rasaBtn"), rasaDlg = $("#rasaDlg"), rasaList = $("#rasaList"), rasaCount = $("#rasaCount"), rasaGo = $("#rasaGo");
@@ -4204,7 +4655,7 @@
       let postDue = postThisVisit();
 
       // Rasu waits for a quiet moment: the page in view, and no form, tour or other window open
-      const postQuiet = () => document.visibilityState === "visible" && ![dlg, curDlg, shareDlg, rasaDlg, tour, postDlg].some((d) => d.open);
+      const postQuiet = () => document.visibilityState === "visible" && ![dlg, curDlg, shareDlg, rasaDlg, tour, postDlg, lcDlg].some((d) => d.open);
       function postSoon(ms) {
         if (!postDue) return;
         clearTimeout(postTimer);
@@ -4334,6 +4785,8 @@
       setFilter("all", true);
       document.fonts.ready.then(fadeFilters); // the web font changes the shelves' widths
       wake();
+      openCardFromHash(); // a card someone left for you
+      addEventListener("hashchange", openCardFromHash);
       const hour = new Date().getHours();
       setTimeout(() => toast(meMsg || (hour < 5 ? "Up late? Me too." : hour < 12 ? "Good morning! ☀" : hour < 17 ? "Good afternoon!" : "Good evening ✦")), 1300);
     </script>
