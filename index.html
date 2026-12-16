@@ -78,6 +78,7 @@
       .btn.yellow { --c: var(--yellow); }
       .btn.purple { --c: var(--purple); }
       .btn.sm { padding: 6px 12px; font-size: 12px; box-shadow: 3px 3px 0 var(--ink); }
+      .btn .emo { line-height: 1; } /* an emoji's taller font would otherwise make its button taller than the rest */
       .x {
         display: grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; background: #fff;
         border: 2px solid var(--ink); border-radius: 50%; font-size: 12px; font-weight: 700;
@@ -1037,6 +1038,24 @@
       .dlg-body .lc-tools .btn, .dlg-body .lc-guess .btn { width: auto; margin: 0; padding: 8px 12px; font-size: 12px; }
       .lc-acts { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 12px; }
       .dlg-body .lc-acts .btn { margin: 0; padding: 14px 10px; font-size: 14px; white-space: normal; }
+      /* The toolbar's way in: a list of your pieces to pick from */
+      .lc-find { padding: 10px 12px; font-size: 15px; }
+      .lc-list { display: grid; gap: 10px; padding: 0; list-style: none; }
+      .lc-row {
+        display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 12px 9px 9px; text-align: left;
+        background: #fff; border: 3px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink);
+        transition: transform 0.15s, box-shadow 0.15s;
+      }
+      @media (hover: hover) { .lc-row:hover { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); } }
+      .lc-row:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+      .lc-row .ico { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; background: var(--c); border: 2px solid var(--ink); border-radius: 10px; }
+      .lc-row .ico svg { width: 30px; height: 30px; }
+      .lc-row .txt { display: grid; flex: 1; gap: 2px; min-width: 0; }
+      .lc-row b { font-size: 14px; line-height: 1.2; text-transform: uppercase; overflow-wrap: anywhere; }
+      .lc-row small { color: #555; font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+      .lc-row .go { flex-shrink: 0; font-size: 20px; }
+      .lc-none { padding: 14px; border: 3px dashed var(--ink); border-radius: 12px; font-weight: 600; text-align: center; }
+      .lc-back { justify-self: start; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
       .lc-stamp {
         margin-top: 6px; padding: 5px 12px; color: #b3261e; border: 4px double #b3261e; border-radius: 6px; rotate: -5deg;
         font-family: "Space Grotesk", system-ui, sans-serif; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
@@ -1082,10 +1101,11 @@
         <button class="btn pink" id="surprise" type="button">Surprise me ✦</button>
         <button class="btn yellow" id="shareBtn" type="button" aria-haspopup="dialog" aria-label="Share my shelf as a picture">Share ↗</button>
         <button class="btn purple" id="rasaBtn" type="button" aria-haspopup="dialog">My rasa ✦</button>
+        <button class="btn mint" id="leaveBtn" type="button" aria-haspopup="dialog">Leave a card <span class="emo">🎩</span></button>
       </div>
       <p class="stats" aria-live="polite"><span id="statsTxt"></span></p>
       <div class="grid" id="grid"></div>
-      <p class="hint">Click a card to flip it · drop a photo on a card to change it · <kbd>/</kbd> search · <kbd>N</kbd> new · <kbd>R</kbd> surprise · <kbd>S</kbd> share · <kbd>?</kbd> tour</p>
+      <p class="hint">Click a card to flip it · drop a photo on a card to change it · <kbd>/</kbd> search · <kbd>N</kbd> new · <kbd>R</kbd> surprise · <kbd>S</kbd> share · <kbd>L</kbd> leave a card · <kbd>?</kbd> tour</p>
     </main>
 
     <section class="fb wrap" id="feedback" aria-labelledby="fbTitle">
@@ -2399,6 +2419,9 @@
         else if (k === "s") {
           e.preventDefault();
           openShare();
+        } else if (k === "l") {
+          e.preventDefault();
+          pickCard();
         }
       });
 
@@ -3674,11 +3697,50 @@
           </div>`;
       }
 
+      // The toolbar's way in: which piece to send. With only one, straight to its card.
+      const leaveBtn = $("#leaveBtn");
+      function pickCard() {
+        if (pull()) render(false);
+        if (!vault.length) {
+          if (lcDlg.open) lcDlg.close();
+          leaveBtn.animate([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }, { transform: "none" }], { duration: 300 });
+          return toast("Hang a piece first, then leave it as a riddle 🎩", null, "o");
+        }
+        if (vault.length === 1) return leaveCard(vault[0].id);
+        const back = lcDlg.open; // came back from a card with "Pick another piece"
+        const list = [...vault].reverse(); // newest first, as in My rasa
+        lc = null;
+        clearInterval(lcTimer);
+        lcDlg.dataset.mode = "pick";
+        lcTitle.textContent = "Leave a card";
+        lcBody.className = "dlg-body lc-body";
+        lcBody.innerHTML = `
+          <p class="lc-intro">Lupin signs his cards <i>Paul Sernine</i>: every letter of <i>Arsène Lupin</i>, in the wrong order. Pick a piece to send the same way. Can a friend put it back faster than Holmes?</p>
+          ${list.length > 6 ? '<input class="inp lc-find" id="lcFind" type="search" placeholder="Find a piece…" autocomplete="off" aria-label="Find a piece" />' : ""}
+          <ul class="lc-list">${list
+            .map(
+              (x) => `<li data-q="${esc(fold(`${x.title} ${x.creator}`))}"><button class="lc-row" type="button" data-pick="${x.id}" style="--c:${CATS[x.category].color}">
+                <span class="ico">${ICONS[x.category]}</span>
+                <span class="txt"><b>${esc(x.title)}</b><small>${CATS[x.category].one}${x.creator ? ` · by ${esc(x.creator)}` : ""}</small></span>
+                <span class="go" aria-hidden="true">🎩</span>
+              </button></li>`
+            )
+            .join("")}</ul>
+          <p class="lc-none" id="lcNone" hidden>No piece by that name in your museum.</p>`;
+        if (back) {
+          lcDlg.scrollTop = 0;
+          lcBody.querySelector(".lc-row").focus();
+        } else lcDlg.showModal();
+      }
+
       // Your side: the card as it will arrive, and a link to send
-      function leaveCard(id) {
+      function leaveCard(id, fromPick = false) {
         pull();
         const x = vault.find((v) => v.id === id);
-        if (!x) return render(false); // removed in another tab
+        if (!x) {
+          render(false); // removed in another tab
+          return lcDlg.open && lcDlg.dataset.mode === "pick" && pickCard();
+        }
         const letters = graphemes(x.title).filter(isLetter);
         if (!letters.length) return toast("That title has no letters to scramble", null, "o");
         const words = x.title.split(/\s+/).filter((w) => graphemes(w).some(isLetter)).length;
@@ -3689,6 +3751,7 @@
         lcTitle.textContent = "Leave a card";
         lcBody.className = `dlg-body lc-body${sizeClass(letters.length)}`;
         lcBody.innerHTML = `
+          ${fromPick ? '<button class="lc-back" type="button" data-lc="pick">← Pick another piece</button>' : ""}
           <p class="lc-intro">Lupin signs his cards <i>Paul Sernine</i>: every letter of <i>Arsène Lupin</i>, in the wrong order. Send “${esc(x.title)}” the same way. Can a friend put it back faster than Holmes?</p>
           ${lcCardHTML(
             { ...x, from: curator.user, name: curator.name },
@@ -3701,7 +3764,10 @@
             <button class="btn yellow" type="button" data-lc="copy">Copy link</button>
           </div>
           <p class="lc-say" role="status" aria-live="polite"></p>`;
-        lcDlg.showModal();
+        if (!lcDlg.open) return lcDlg.showModal();
+        // Picked from the list: the row that had focus is gone, so focus moves to sending
+        lcDlg.scrollTop = 0;
+        lcBody.querySelector(".lc-acts .btn").focus();
       }
 
       async function sendCard() {
@@ -3901,20 +3967,17 @@
         fCreator.value = o.creator;
         checkDupe();
       }
-      // Your turn: a card turned over, its Leave a card button showing
+      // Your turn: pick one of your own pieces to send back. With none yet, hang one first.
       function leaveOneBack() {
+        pull();
+        if (vault.length) return pickCard();
         lcDlg.close();
-        q.value = "";
-        if (filter !== "all") setFilter("all", true);
-        else render(false);
-        const card = grid.querySelector(".card");
-        if (!card) return openDialog();
-        if (!card.classList.contains("flipped")) flip(card);
-        spotlight(card, "Leave a card 🎩");
-        toast("Pick any card, flip it, and press Leave a card 🎩");
+        openDialog();
       }
 
       lcBody.addEventListener("click", (e) => {
+        const pick = e.target.closest("[data-pick]");
+        if (pick) return leaveCard(Number(pick.dataset.pick), true);
         const tile = e.target.closest("[data-tile]");
         if (tile) return place(Number(tile.dataset.tile));
         const slot = e.target.closest("[data-slot]");
@@ -3928,7 +3991,20 @@
         else if (act === "give") solved(true);
         else if (act === "hang") hangFound();
         else if (act === "back") leaveOneBack();
+        else if (act === "pick") pickCard();
       });
+      // With more than six pieces, the list has a search: titles and creators, accents ignored
+      lcBody.addEventListener("input", (e) => {
+        if (e.target.id !== "lcFind") return;
+        const t = fold(e.target.value.trim());
+        let shown = 0;
+        lcBody.querySelectorAll(".lc-list li").forEach((li) => {
+          li.hidden = !li.dataset.q.includes(t);
+          shown += !li.hidden;
+        });
+        $("#lcNone").hidden = shown > 0;
+      });
+      leaveBtn.addEventListener("click", pickCard);
       lcBody.addEventListener("submit", (e) => {
         e.preventDefault();
         guess($("#lcGuess").value);
@@ -4496,6 +4572,7 @@
         { at: () => [$(".search"), surpriseBtn], title: "Find it fast", text: "Search your cards, or tap Surprise me when you can't choose." },
         { at: () => shareBtn, title: "Share your shelf", text: "Turn your favourite cards into a picture for your Stories." },
         { at: () => rasaBtn, title: "Find your rasa", text: "Tap what each card left you with, from the nine feelings of Indian art. Rasa reads yours and makes it a picture." },
+        { at: () => leaveBtn, title: "Leave a card", text: "Send a piece to a friend as a riddle, signed the way Lupin signs his. Can they beat Holmes's 11 minutes?" },
         { at: () => curBtn, title: "Make it yours", text: () => `Tap here to add your name.${syncReady ? " Sign in with Google to keep your shelf on all your devices." : ""}` },
         { end: true, at: () => pet, title: "You're all set!", text: "This is Rasu, your little buddy. Now add one thing you love." },
       ];
