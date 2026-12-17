@@ -13,17 +13,18 @@ A pocket museum for the music, books, web series and movies that moved you. Rasa
 - **Covers that keep their shape.** Album sleeves get a vinyl record, posters sit on a film strip, and books get a spine and pages. Nothing is cropped.
 - **One card per thing.** Start typing something that's already on your shelf and Rasa points to the card you have. Saving opens that card instead of making a second one. Titles match whatever the case, accents or punctuation, with or without a leading "The", "A" or "An". The same title by a different creator is a different thing, so two songs called "Hurt" can both stay.
 - **Photos your way.** Upload, paste or drop an image onto a card, or let Rasa look one up when you save. Anything without a photo gets a poster made from its title.
-- **A quick tour.** The first time someone opens Rasa, a short tour lights up each part in turn: adding something, flipping a card, the shelves, search, sharing, your rasa and the curator card. Each step is a line or two of plain words with Back and Next, and ✕ closes it at any step. It never opens by itself again, and **Take a tour ✦** under the sign or the `?` key brings it back.
+- **A quick tour.** The first time someone opens Rasa, a short tour lights up each part in turn: adding something, flipping a card, the shelves, search, sharing, your rasa, leaving a card, the case files and the curator card. Each step is a line or two of plain words with Back and Next, and ✕ closes it at any step. It never opens by itself again, and **Take a tour ✦** under the sign or the `?` key brings it back.
 - **Rasu.** A small pet on the dock that follows your cursor, reacts to what you do and naps when you go quiet.
 - **Share my shelf.** Turns the shelf you're looking at into a picture sized for Stories, with your six highest-rated cards and their covers, ready to share or save. It's drawn on your device.
 - **Hype it.** Turn any card into a poster for Stories, styled like a streaming ad. Instead of a crossed-out price, it crosses out "just a song" (or book, show or movie) and highlights what it really is to you: its rasa, like *pure wonder*, or a verdict from its stars, like *an obsession*. Find it on the back of every card. It's drawn on your device.
 - **Leave a card.** In the *Holmes & Lupin* serial, the gentleman thief signs his calling card *Paul Sernine*: every letter of *Arsène Lupin*, in the wrong order. **Leave a card 🎩** does the same with a piece's title: press it in the top bar and pick a piece, or press it on the back of any card. It makes an engraved calling card, with the letters scrambled and a few clues: the shelf, the rasa it left you with, the creator's initials and your stars. Send it as a link. Whoever opens it puts the letters back in order, by tapping tiles, typing them or typing the whole title, against a clock: Holmes needed 11 minutes, and Lupin bet on 12. **Ask Watson** puts one letter in place. Solving it stamps the card *Faster than Holmes*, *Lupin loses his bet* or *Lupin wins his bet*. Then they can hang the piece in their own museum or leave a card back. The link never carries your note. The riddle sits after the `#`, so it never reaches a server or the visit counter.
+- **Case files.** *Holmes & Lupin* is a mystery in chapters, and **Case files 🕵️** in the top bar (or the `C` key) is where it's read. Each chapter is a manila folder pinned to a cork board, tied to the next with red string, with a polaroid of evidence that never gives the answer away. The chapter still to come is an envelope sealed in red wax: knock on it and Lupin answers. Opening a folder lays the chapter out on Watson's paper, with Lupin's cards engraved line by line, so they can be read down as well as across, and a red thread under the title bar that grows as you read. Reaching the end of a case marks it read; **New** on the button means the newest one isn't yet. The open case ends with its questions, a theory you can seal with your own initial in wax (it stays on your device, and the next chapter breaks the seal), a one-time vote on who said good night that shows how everyone voted, and a way to ask Rasu's postcard to say when the next case opens. Any case can be sent as a link (`#case-2` opens that case, `#cases` the board) or hung in your museum. A new chapter is one more entry in `CASES` in `index.html`.
 - **What's your rasa?** In Indian art, *rasa* is the feeling a work leaves in you, and there are nine: love, laughter, sorrow, fury, courage, fear, disgust, wonder and peace. Tag each card with the one it left you with, in the card form or all at once under **My rasa ✦**. If a second feeling stayed behind (it made you laugh, then left you tender), the card form also takes an optional **aftertaste**: one more rasa, different from the first, shown under it on the back of the card. Once three cards are tagged, Rasa reads your rasa, the one most of their main rasas share, and draws it as a picture for Stories. The picture has a nine-petal lotus in the Natya Shastra's colours and three of the cards behind your rasa. Searching a rasa's name, like "karuna" or "wonder", finds the cards tagged with it, as their rasa or their aftertaste.
 - **Your curator card.** A name and a username for your museum, under the sign. Rasa makes up a username for you, like `@velvet.vinyl` or `@moonlit.matinee`, and you can change both any time. Your shared pictures are signed with them.
 - **Sync across devices (optional).** Sign in with Google from your curator card and every device you use shows the same shelf: cards, ratings, notes, rasas, photos and your curator card. Changes arrive within seconds, deleting a card deletes it everywhere, and two devices that each added the same thing end up with one card.
 - **A postcard from Rasu.** Now and then a postcard arrives: your museum on the front, with three of your cards hanging on a gallery wall, and Rasu's note on the back, stamped with your rasa. Write your email on the address line and post it, and Rasu writes at most once a month, with a nudge when something new deserves a frame and news when the museum grows. Rasu asks once (after your first new card, or 45 seconds into your first visit), then on about one visit in three, at least two days apart, and never again once a postcard is posted. Signed in? Your Google email is already on it.
 - **Feedback switches.** No form and nothing to type. Visitors switch on what feels true, like *I love Rasa* or *Make a phone app*, and send it to Rasu. Each knob is a sleepy face that wakes up and smiles when it's on. Beside them, two counters show how many curators Rasa has so far and how many have sent feedback.
-- **Search, Surprise me and Undo,** plus keyboard shortcuts: `/` to search, `N` to add, `R` for a surprise pick, `S` to share, `L` to leave a card, `?` for the tour.
+- **Search, Surprise me and Undo,** plus keyboard shortcuts: `/` to search, `N` to add, `R` for a surprise pick, `S` to share, `L` to leave a card, `C` for the case files, `?` for the tour.
 - Works on phones, supports the keyboard and respects reduced-motion settings.
 
 ## Run it
@@ -47,7 +48,7 @@ On a new host, sign-in for sync only works once that domain is added to the Fire
 
 ## Where data is stored
 
-Without signing in, everything stays in the visitor's browser: items, name, username, feedback answers and whether the tour has been seen in `localStorage`, and photos in IndexedDB. Each visitor has their own vault, and clearing site data clears it.
+Without signing in, everything stays in the visitor's browser: items, name, username, feedback answers, whether the tour has been seen and the case files read, sealed and voted on in `localStorage`, and photos in IndexedDB. Sealed theories never leave the browser, even with sync on. Each visitor has their own vault, and clearing site data clears it.
 
 Every tab and window of the same browser shares that vault. A change made in one shows in the others straight away, and each change starts from the latest saved copy, so an older tab never writes over a newer one. Another browser or device has a vault of its own, unless you sync.
 
@@ -134,12 +135,15 @@ Rasa counts a few things with [GoatCounter](https://www.goatcounter.com), so the
 | `shared-shelf`, `saved-shelf` | Someone shares or saves a picture of their shelf. |
 | `shared-hype`, `saved-hype` | Someone shares or saves a card's Hype it poster. Which card it is isn't sent. |
 | `left-card`, `card-opened`, `card-solved` | Someone sends or copies a Leave a card link, someone opens one, and someone solves it. Which card it is isn't sent. |
+| `case-files`, `case-1`, `case-2`, …, `case-1-read`, `case-2-read`, … | Someone opens the case files, opens a case, and reaches the end of one. |
+| `theory-sealed`, `case-sent` | Someone seals their first theory on a case, and someone sends or copies a case's link. The theory itself is never sent. |
+| `goodnight-irene`, `goodnight-lupin`, `goodnight-cylinder`, `goodnight-hudson` | Someone votes on who said good night in Case Nº III. |
 | `rasa-read`, `shared-rasa`, `saved-rasa` | Someone reads their rasa, then shares or saves its picture. Which rasa it is isn't sent. |
 | `sync-on` | Someone signs in with Google to sync their shelf. |
 | `postcard-shown`, `postcard-sent` | Rasu's postcard opens, and someone posts it. The email isn't sent. |
 | `feedback-sent`, plus `feedback-love`, `feedback-easy`, `feedback-friend`, `feedback-app`, `feedback-shelves` | Someone presses **Send to Rasu**. One `feedback-sent`, and one count for each switch they turned on. Sending the same answers again from the same browser isn't counted. |
 
-Only these plain numbers are sent. There are no cookies, and a title, note, name, username or email is never sent. Browsers that send Do Not Track or Global Privacy Control aren't counted, except for feedback, which is only sent when someone presses Send.
+Only these plain numbers are sent. There are no cookies, and a title, note, name, username or email is never sent. Browsers that send Do Not Track or Global Privacy Control aren't counted, except for feedback and votes, which are only sent when someone presses Send or casts a vote.
 
 To see which platform brings visitors, tag your links, for example `https://kuldeep-shr.github.io/rasa-vault/?ref=instagram`. GoatCounter lists each tag as a campaign.
 
@@ -157,6 +161,8 @@ The feedback section shows two numbers, read from GoatCounter's public visitor c
 | Sent feedback | `feedback-sent` |
 
 GoatCounter counts each as visitors, so they count browsers rather than people. They're cached for up to four hours, so the visitor's own first visit and first feedback are added on top. Reading them counts nothing.
+
+The same counter shows how everyone voted in an open case, once you've voted: each answer's share of the `goodnight-*` counts, with your own vote added while it's under four hours old.
 
 They only appear once the GoatCounter setting **Allow adding visitor counts on your website** is on. Until then the counter answers 403 and the section shows no numbers. Turning it on lets anyone read the count for any page or event on the site, not just these two.
 
