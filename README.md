@@ -18,7 +18,7 @@ A pocket museum for the music, books, web series and movies that moved you. Rasa
 - **Share my shelf.** Turns the shelf you're looking at into a picture sized for Stories, with your six highest-rated cards and their covers, ready to share or save. It's drawn on your device.
 - **Hype it.** Turn any card into a poster for Stories, styled like a streaming ad. Instead of a crossed-out price, it crosses out "just a song" (or book, show or movie) and highlights what it really is to you: its rasa, like *pure wonder*, or a verdict from its stars, like *an obsession*. Find it on the back of every card. It's drawn on your device.
 - **Leave a card.** In the *Holmes & Lupin* serial, the gentleman thief signs his calling card *Paul Sernine*: every letter of *Arsène Lupin*, in the wrong order. **Leave a card 🎩** does the same with a piece's title: press it in the top bar and pick a piece, or press it on the back of any card. It makes an engraved calling card, with the letters scrambled and a few clues: the shelf, the rasa it left you with, the creator's initials and your stars. Send it as a link. Whoever opens it puts the letters back in order, by tapping tiles, typing them or typing the whole title, against a clock: Holmes needed 11 minutes, and Lupin bet on 12. **Ask Watson** puts one letter in place. Solving it stamps the card *Faster than Holmes*, *Lupin loses his bet* or *Lupin wins his bet*. Then they can hang the piece in their own museum or leave a card back. The link never carries your note. The riddle sits after the `#`, so it never reaches a server or the visit counter.
-- **Case files.** *Holmes & Lupin* is a mystery in chapters, and **Case files 🕵️** in the top bar (or the `C` key) is where it's read. Each chapter is a manila folder pinned to a cork board, tied to the next with red string, with a polaroid of evidence that never gives the answer away. The chapter still to come is an envelope sealed in red wax: knock on it and Lupin answers. Opening a folder lays the chapter out on Watson's paper, with Lupin's cards engraved line by line, so they can be read down as well as across, and a red thread under the title bar that grows as you read. Reaching the end of a case marks it read; **New** on the button means the newest one isn't yet. The open case ends with its questions, a theory you can seal with your own initial in wax (it stays on your device, and the next chapter breaks the seal), a one-time vote on who said good night that shows how everyone voted, and a way to ask Rasu's postcard to say when the next case opens. Any case can be sent as a link (`#case-2` opens that case, `#cases` the board) or hung in your museum. A new chapter is one more entry in `CASES` in `index.html`.
+- **Case files.** *Holmes & Lupin* is a mystery in chapters, and **Case files 🕵️** in the top bar (or the `C` key) is where it's read. Each chapter is a manila folder pinned to a cork board, tied to the next with red string, with a polaroid of evidence that never gives the answer away. The chapter still to come is an envelope sealed in red wax: knock on it and Lupin answers. Opening a folder lays the chapter out on Watson's paper, with Lupin's cards engraved line by line, so they can be read down as well as across, and a red thread under the title bar that grows as you read. Reaching the end of a case marks it read; **New** on the button means the newest one isn't yet. The open case ends with its questions, a theory you can seal with your own initial in wax (it stays on your device unless you choose **Send my theory to Kuldeep 📮**, and the next chapter breaks the seal), a one-time vote on who said good night that shows how everyone voted, and a way to ask Rasu's postcard to say when the next case opens. Any case can be sent as a link (`#case-2` opens that case, `#cases` the board) or hung in your museum. A new chapter is one more entry in `CASES` in `index.html`.
 - **What's your rasa?** In Indian art, *rasa* is the feeling a work leaves in you, and there are nine: love, laughter, sorrow, fury, courage, fear, disgust, wonder and peace. Tag each card with the one it left you with, in the card form or all at once under **My rasa ✦**. If a second feeling stayed behind (it made you laugh, then left you tender), the card form also takes an optional **aftertaste**: one more rasa, different from the first, shown under it on the back of the card. Once three cards are tagged, Rasa reads your rasa, the one most of their main rasas share, and draws it as a picture for Stories. The picture has a nine-petal lotus in the Natya Shastra's colours and three of the cards behind your rasa. Searching a rasa's name, like "karuna" or "wonder", finds the cards tagged with it, as their rasa or their aftertaste.
 - **Your curator card.** A name and a username for your museum, under the sign. Rasa makes up a username for you, like `@velvet.vinyl` or `@moonlit.matinee`, and you can change both any time. Your shared pictures are signed with them.
 - **Sync across devices (optional).** Sign in with Google from your curator card and every device you use shows the same shelf: cards, ratings, notes, rasas, photos and your curator card. Changes arrive within seconds, deleting a card deletes it everywhere, and two devices that each added the same thing end up with one card.
@@ -48,7 +48,7 @@ On a new host, sign-in for sync only works once that domain is added to the Fire
 
 ## Where data is stored
 
-Without signing in, everything stays in the visitor's browser: items, name, username, feedback answers, whether the tour has been seen and the case files read, sealed and voted on in `localStorage`, and photos in IndexedDB. Sealed theories never leave the browser, even with sync on. Each visitor has their own vault, and clearing site data clears it.
+Without signing in, everything stays in the visitor's browser: items, name, username, feedback answers, whether the tour has been seen and the case files read, sealed and voted on in `localStorage`, and photos in IndexedDB. Sealed theories never leave the browser, even with sync on, unless the visitor presses **Send my theory to Kuldeep**. That posts the theory, the case number and the visitor's curator name or username to the `theories` collection, which nobody can read from the app. Each visitor has their own vault, and clearing site data clears it.
 
 Every tab and window of the same browser shares that vault. A change made in one shows in the others straight away, and each change starts from the latest saved copy, so an older tab never writes over a newer one. Another browser or device has a vault of its own, unless you sync.
 
@@ -94,6 +94,17 @@ service cloud.firestore {
         && request.resource.data.email.matches('[^@\\s]+@[^@\\s]+[.][^@\\s]+')
         && request.resource.data.at is int;
     }
+    // Anyone can send Kuldeep a sealed theory from the case files. Nobody can read, change or delete one from the app.
+    match /theories/{id} {
+      allow create: if request.resource.data.keys().hasOnly(['case', 'theory', 'by', 'at'])
+        && request.resource.data.case is int
+        && request.resource.data.case >= 1 && request.resource.data.case <= 99
+        && request.resource.data.theory is string
+        && request.resource.data.theory.size() > 0 && request.resource.data.theory.size() <= 280
+        && request.resource.data.by is string
+        && request.resource.data.by.size() <= 60
+        && request.resource.data.at is int;
+    }
   }
 }
 ```
@@ -136,7 +147,7 @@ Rasa counts a few things with [GoatCounter](https://www.goatcounter.com), so the
 | `shared-hype`, `saved-hype` | Someone shares or saves a card's Hype it poster. Which card it is isn't sent. |
 | `left-card`, `card-opened`, `card-solved` | Someone sends or copies a Leave a card link, someone opens one, and someone solves it. Which card it is isn't sent. |
 | `case-files`, `case-1`, `case-2`, …, `case-1-read`, `case-2-read`, … | Someone opens the case files, opens a case, and reaches the end of one. |
-| `theory-sealed`, `case-sent` | Someone seals their first theory on a case, and someone sends or copies a case's link. The theory itself is never sent. |
+| `theory-sealed`, `theory-sent`, `case-sent` | Someone seals their first theory on a case, someone sends a sealed theory to Kuldeep, and someone sends or copies a case's link. The theory itself never goes to the counter. |
 | `goodnight-irene`, `goodnight-lupin`, `goodnight-cylinder`, `goodnight-hudson` | Someone votes on who said good night in Case Nº III. |
 | `rasa-read`, `shared-rasa`, `saved-rasa` | Someone reads their rasa, then shares or saves its picture. Which rasa it is isn't sent. |
 | `sync-on` | Someone signs in with Google to sync their shelf. |
