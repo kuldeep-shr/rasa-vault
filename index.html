@@ -5445,7 +5445,7 @@
       }
 
       // Your theory: written, then sealed with your initial in wax. It stays on this device unless you choose to
-      // send a copy to Kuldeep.
+      // send a copy in.
       function caseSealHTML(n) {
         const t = cs.theory[n], c = CASES[n - 1];
         if (t && !caseUnsealed)
@@ -5453,17 +5453,17 @@
               <span class="case-wax" aria-hidden="true">${esc(caseMark())}</span>
               <p class="case-env-to">Your theory · sealed ${caseDate(t.at)}, ${caseTime(t.at)}</p>
               <p class="case-env-note">${t.sent
-                ? `You sent a copy to Kuldeep on ${caseDate(t.sent)}. Only he reads it, and Chapter ${ROMAN[n]} breaks the seal.`
+                ? `You sent a copy on ${caseDate(t.sent)}. Only the author reads it, and Chapter ${ROMAN[n]} breaks the seal.`
                 : `Only this device has it. Chapter ${ROMAN[n]} breaks the seal.`}</p>
-              ${t.sent ? "" : `<button class="btn sm" type="button" data-case-act="send-theory">Send my theory to Kuldeep 📮</button>
-              <p class="case-env-note">Signed as ${esc(theorySigner())}. Only Kuldeep reads it; the first right answer may be named in Chapter ${ROMAN[n]}.</p>`}
+              ${t.sent ? "" : `<button class="btn sm" type="button" data-case-act="send-theory">Send my theory 📮</button>
+              <p class="case-env-note">Signed as ${esc(theorySigner())}. Only the author reads it; the first right answer may be named in Chapter ${ROMAN[n]}.</p>`}
               <button class="case-link" type="button" data-case-act="unseal">Break the seal and rewrite</button>
             </div>`;
         return `<form class="case-env" id="caseSealForm">
             <label class="case-env-to" for="caseTheory">Your theory, sealed until Chapter ${ROMAN[n]}</label>
             <textarea class="inp" id="caseTheory" maxlength="280" rows="3" placeholder="${esc(c.theory || "I think…")}">${t ? esc(t.t) : ""}</textarea>
             <button class="btn" type="submit">${t ? "Seal it again" : "Seal it with wax"} 🕯️</button>
-            <p class="case-env-note">It stays on this device. Once it's sealed you can choose to send Kuldeep a copy.</p>
+            <p class="case-env-note">It stays on this device. Once it's sealed you can choose to send a copy in.</p>
           </form>`;
       }
       const theorySigner = () => curator.name || curator.user;
@@ -5481,13 +5481,13 @@
           const sent = store.addDoc(store.collection(store.getFirestore(a), "theories"), { case: n, theory: t.t, by: theorySigner().slice(0, 60), at: Date.now() });
           await Promise.race([sent, new Promise((_, fail) => setTimeout(() => fail(new Error("timeout")), 15000))]);
         } catch {
-          if (btn) (btn.disabled = false), (btn.textContent = "Send my theory to Kuldeep 📮");
+          if (btn) (btn.disabled = false), (btn.textContent = "Send my theory 📮");
           return caseSay("The mailbox is jammed. Try again in a bit?");
         }
         t.sent = Date.now();
         keepCases();
         $("#caseSeal").innerHTML = caseSealHTML(n);
-        caseSay("Posted. Kuldeep will open it before Chapter " + ROMAN[n] + " 📮");
+        caseSay("Posted. It will be opened before Chapter " + ROMAN[n] + " 📮");
         count("theory-sent", true); // only that one was sent: the theory itself never goes to the counter
       }
 
