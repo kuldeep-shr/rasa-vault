@@ -293,6 +293,8 @@
         font-size: 12px; font-weight: 700; text-transform: uppercase; transform: rotate(-12deg);
         animation: stick 0.5s var(--spring) 0.4s backwards;
       }
+      /* Untouched example cards say so, so new curators don't mistake them for someone else's picks */
+      .sticker.example { width: auto; height: auto; padding: 6px 10px; background: #fff; border-radius: 10px; letter-spacing: 0.06em; transform: rotate(-6deg); }
       .tag {
         position: absolute; z-index: 3; top: -18px; left: -12px; padding: 6px 12px; pointer-events: none;
         background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink);
@@ -1954,6 +1956,7 @@
                   <p class="mini"><span aria-hidden="true">${"★".repeat(x.rating)}${"☆".repeat(5 - x.rating)}</span><span class="sr">${x.rating ? `${x.rating} of 5 stars` : "Not rated"}</span></p>
                 </div>
                 ${fresh ? '<span class="sticker">New!</span>' : ""}
+                ${pristine(x) ? '<span class="sticker example" title="An example card. Edit it to make it yours, or remove it.">Example</span>' : ""}
               </div>
               <div class="face back"${isFlipped ? "" : " inert"}>
                 <div class="bar"><span>Notes</span><button class="x" type="button" data-act="flip" aria-label="Flip back">↺</button></div>
