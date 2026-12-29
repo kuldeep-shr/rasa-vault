@@ -5141,6 +5141,8 @@
         pearls: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#36A9F0"/><path d="M20 51C17 29 33 17 50 17S83 29 80 51" fill="none" stroke="#14105a" stroke-width="2.5"/>${PEARLS.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.4" fill="#fbf7ec" stroke="#14105a" stroke-width="2.3"/><circle cx="${x - 1.7}" cy="${y - 1.8}" r="1.4" fill="#fff"/>`).join("")}<path d="M50 77v6" stroke="#14105a" stroke-width="2.3"/><circle cx="50" cy="88" r="6.5" fill="#fbf7ec" stroke="#14105a" stroke-width="2.3"/></svg>`,
         knife: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#9a6a3e"/><path d="M0 22q50 9 100 0M0 52q50-8 100 3M0 84q50 7 100-5" fill="none" stroke="#7a4f2a" stroke-width="2"/><g stroke="#14105a" stroke-width="2.4" stroke-linejoin="round"><rect x="14" y="40" width="46" height="32" fill="#fff" transform="rotate(-9 37 56)"/><rect x="38" y="46" width="46" height="32" fill="#F48CC4" transform="rotate(7 61 62)"/><path d="M49 59h22M49 66h15" transform="rotate(7 61 62)" fill="none"/><path d="M47 31h6l-1 33-2 7-2-7z" fill="#e3e7ee"/><rect x="42" y="26" width="16" height="5" rx="1" fill="#E9B949"/><rect x="45.5" y="8" width="9" height="19" rx="3" fill="#14105a"/></g></svg>`,
         ticket: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#8F8AF8"/><g transform="rotate(-10 50 50)"><path d="M10 31h80v13a6 6 0 0 0 0 12v13H10V56a6 6 0 0 0 0-12z" fill="#DCF54B" stroke="#14105a" stroke-width="2.4" stroke-linejoin="round"/><path d="M71 34v32" stroke="#14105a" stroke-width="1.8" stroke-dasharray="3 3"/><g fill="#14105a" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" text-anchor="middle"><text x="40" y="45" font-size="6.3" letter-spacing=".3">OPÉRA-COMIQUE</text><text x="40" y="61" font-size="13">BOX 11</text><text x="81" y="52" font-size="5.5" letter-spacing=".4" transform="rotate(90 81 50)">ADMIT ONE</text></g></g></svg>`,
+        // A stub of brown wax in a tin holder, its wick pulled out: light shows through the hollow
+        candle: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F48CC4"/><circle cx="50" cy="44" r="31" fill="#fff6c2" opacity=".55"/><g stroke="#14105a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="50" cy="80" rx="27" ry="7" fill="#c9ced8"/><path d="M76 78c9 0 11-9 3-10" fill="none"/><path d="M36 36v42c0 3.5 28 3.5 28 0V36" fill="#9a6a3e"/><path d="M36 47c9 3 19 3 28-1M36 56c9 3 19 3 28-1M36 65c9 3 19 3 28-1" fill="none" stroke="#6e4522" stroke-width="1.4"/><ellipse cx="50" cy="36" rx="14" ry="4.5" fill="#9a6a3e"/><ellipse cx="50" cy="36" rx="8.5" ry="2.4" fill="#DCF54B" stroke-width="1.6"/><path d="M70 30c7-5 5-13 9-17" fill="none"/></g></svg>`,
       };
       // The chapters: one paragraph a line. "> " lines are a card in Lupin's hand; *italic* and **bold** as marked.
       const CASES = [
@@ -5192,7 +5194,7 @@
             Until Chapter III.`,
         },
         {
-          title: "Box Eleven", filed: "17 Dec 2026", ev: "ticket",
+          title: "Box Eleven", filed: "17 Dec 2026", ev: "ticket", solved: "Solved by Holmes, this time.",
           q: ["“Look where all Paris is looking, and nobody sees.” Where in the Opéra is her voice?", "Who said good night?"],
           hint: "And Lupin never writes a card just once. Read it down.",
           theory: "Her voice is… and good night was said by…",
@@ -5228,7 +5230,61 @@
             Not here. Some things belong in a museum.
             Chapter IV will hang in one.`,
         },
-        { sealed: true }, // Chapter IV: give it a title, a date, its evidence and its text, and move this line after it
+        {
+          title: "The Hollow Candle", filed: "29 Dec 2026", ev: "candle",
+          q: ["Lupin lied twice on his card in Box Eleven. What was the second lie, and how did her voice give it away?", "Why did Lupin do all this?"],
+          hint: "Every clue is in the cases. Mind the dates.",
+          theory: "His second lie was… and her voice gave it away because…",
+          vote: {
+            q: "Why did Lupin do all this?", event: "lupin-why",
+            opts: [["irene", "🌹", "Irene asked him to"], ["wager", "🎲", "A wager. It’s always a wager"], ["more", "💎", "He’s after something bigger"], ["hudson", "🫖", "Mrs Hudson, somehow. Again"]],
+          },
+          talk: "https://www.tumblr.com/lupin-holmes",
+          text: `
+            None of you found it. Neither did I, and I spent that whole evening at the elbow of the man who had.
+            One of you asked a better question instead: was the voice really hers? Most of you blamed Lupin. Some of you trusted the woman. Hold on to your votes. We will come to them.
+            When the last note had gone, Holmes did not make for the street. He went down: through the pass door and under the stage, among the ropes and trapdoors and the painted clouds of other operas, to a short ladder that climbed into the little hooded shell at the footlights.
+            The prompter was still inside it, an old man in fingerless mittens, putting away his score. Forty years he had fed singers their words, he told us, in this house and in the one that burned, and in forty years nobody had ever come down to see him.
+            “Monsieur,” said Holmes, “may I have your candle?”
+            It stood on the lip of the hood, on the side that faced the house, in a little tin holder: a stub of brown wax with a black wick, never lit. A candle, in a theatre that burned in ’87 and has been lit by nothing but electricity since. The whole of the Opéra-Comique had been looking straight at it for three hours, and not one soul had seen it.
+            “The gentleman said it was for luck,” said the old man. “A charming gentleman. He gave me a gold louis to leave it be, and said that one night a man would come for it who looks down when everybody else looks up.”
+            Holmes passed it to me. It weighed nothing at all. I touched the wick and it came away in my fingers, a twist of black thread pushed into an empty end. The candle was hollow, and round its side, finer than a hair, ran one long spiral groove.
+            *Look where all Paris is looking, and nobody sees.*
+            “It isn’t a candle,” I said, like a fool.
+            “It was never a candle,” said Holmes. “From Box Eleven you look down into it, as from no other seat in the house. When Orphée crossed the footlights, their light came up through the middle of it. A candle you could see through, Watson. He gave us the one seat in Paris from which it could be found.”
+            So that was what he had seen below us in the last act, and why he had smiled.
+            Then a woman had said good night behind him, and he had turned round.
+            We had no phonograph. The night porter at our hotel had one, a Pathé with a horn like a brass lily, and for a louis and his low opinion of the English he carried it up to our rooms at one in the morning.
+            Holmes fitted the cylinder himself. I have seen his hands steady over a lit fuse. They were not steady now. He set down the needle.
+            A hiss, like rain on a far roof. A piano, very small, as if at the bottom of a well. And then her.
+            *J’ai perdu mon Eurydice.* Orphée’s lament, the aria we had heard that night. But this was not the singer from the Opéra-Comique. This voice was lower and darker and in no hurry at all, and it sang the old words as if it had a private quarrel with them.
+            I did not look at Holmes. I am not a complete fool. But under the singing I heard a small sound I knew: the sovereign on his watch-chain, the one she gave him on her wedding day, turning and turning in his fingers.
+            When it was over I asked the question I had carried since Box Eleven. “Then who said good night?”
+            “Lupin.”
+            “Holmes, it was a woman.”
+            “It was a contralto, done by a tenor who has played this cylinder more often than any man alive. He learned her voice the way an actor learns a part. The door of Box Eleven has a little grille, so the attendant can see whether the box is taken. He spoke through it, and he was down the corridor in a lady’s cloak before I had turned.”
+            “But the words…”
+            “Are yours. *Good night, Mister Sherlock Holmes.* She said them to me once, on our own doorstep, dressed as a young man, and I did not know her. You put it in the *Strand*, Watson. Half of Europe has read what she said to me, and the other half has read it in French.”
+            So his card had lied in its very first line. Holmes had heard her voice, once. He simply had not known it was hers.
+            And I had sold a thief the one sentence on earth that could make Sherlock Holmes turn round, at so much a page.
+            “I knew it was not her,” said Holmes, “before I turned. I turned anyway.”
+            So now you may have the word I would not write in Chapter III. He said it to an empty box, very quietly, when Orphée had done grieving. In twenty years I had heard him call her *the* woman, and nothing else.
+            That night he said *Irene*.
+            The cylinder had not finished. After the last chord came a long hiss, and then, very close to the horn, as if she had leaned in, her speaking voice. Not singing now. Amused.
+            “Monsieur Lupin has wagered me that you will not cross the Channel for a voice, Mr. Holmes. I told him you would. Don’t let him tell you he lost on purpose.”
+            Holmes played it three times. Then, for the first time since the turbot, he laughed out loud.
+            “He lied to me twice on that card, Watson. The first you have just worked out. The second, she has told me herself.”
+            Something was rolled tight inside the hollow of the wax. Holmes drew it out with a pencil. A card, of course.
+            > Her voice was hers to give, never mine. I only carried it.
+            > One more thing she asks me to carry, and it will not fit in velvet.
+            > Mind the clock: eleven, on the night the year turns. Not twelve. I have learned.
+            > Expect us both. She means, I think, to say good night properly.
+            > — A. L.
+            Holmes read it once across and once down. Then he laid it in the violin case, under the Stradivarius, beside her.
+            One chapter of that winter is left. Lupin has sealed it, as he sealed this one.
+            You know where it will hang.`,
+        },
+        { sealed: true }, // Chapter V: give it a title, a date, its evidence and its text, and move this line after it
       ];
       const LUPIN_SAYS = [
         "Patience, Monsieur. Even I wait for the curtain.",
@@ -5430,7 +5486,7 @@
         if (!caseIsOpen(n)) {
           const t = cs.theory[n], next = CASES[n], more = next && !next.sealed;
           return `<p class="case-q-tag">Watson's question</p>${qs}
-            <p class="case-q-note">${more ? `Solved by readers. The answer opens ${caseNo(n + 1)}.` : "Solved."}</p>
+            <p class="case-q-note">${more ? `${c.solved || "Solved by readers."} The answer opens ${caseNo(n + 1)}.` : c.solved || "Solved."}</p>
             ${t ? `<div class="case-env opened"><p class="case-env-to">The theory you sealed on ${caseDate(t.at)}</p><p class="case-env-txt">“${esc(t.t)}”</p></div>` : ""}
             ${more ? `<button class="btn yellow" type="button" data-case="${n + 1}">Open ${caseNo(n + 1)} →</button>` : ""}
             ${acts}`;
