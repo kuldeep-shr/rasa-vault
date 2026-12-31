@@ -6,7 +6,7 @@ Rasa has no numbered releases. Only the latest version on `main` is supported.
 
 ## Reporting a vulnerability
 
-This repository is private, so open an issue here. Only people with access to the repository can see it. Please include:
+This repository is public, and so are its issues. Open an issue that says only that you've found a security problem, without any details, and you'll be asked for them somewhere private. Then please include:
 
 - what you found, and what someone could do with it
 - the steps to reproduce it

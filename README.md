@@ -2,7 +2,7 @@
 
 A pocket museum for the music, books, web series and movies that moved you. Rasa is a single HTML file with no build step. It needs no account: sign in with Google only if you want the same shelf on all your devices.
 
-**Status:** this repository is private, and the site at `kuldeep-shr.github.io/rasa-vault` is offline while it is. See [Deploy](#deploy) to bring it back. To use Rasa in the meantime, [run it locally](#run-it).
+**Live demo:** [kuldeep-shr.github.io/rasa-vault](https://kuldeep-shr.github.io/rasa-vault/)
 
 ![Rasa showing four cards with title posters and Rasu the pet sitting on the dock](docs/screenshot.png)
 
@@ -46,7 +46,7 @@ Rasa is one static file, plus the comic pages in `docs/cases/`, so any static ho
 - **GitHub Pages:** Settings → Pages → Deploy from a branch → `main`, root folder. On GitHub Free this only works while the repository is public. A private repository needs GitHub Pro or higher.
 - **Netlify or Cloudflare Pages:** upload the folder.
 
-To bring the site back at its old address, either make the repository public again or upgrade to GitHub Pro, then turn Pages on as above. Keeping that address matters: posted links point to it, and visitors who never signed in have their shelf stored in their browser under it, so on another address they'd start with an empty one.
+Making this repository private on GitHub Free takes the site offline and turns Pages off. To bring it back, make the repository public again, then turn Pages on as above. Keep the same address: posted links point to it, and visitors who never signed in have their shelf stored in their browser under it, so on another address they'd start with an empty one.
 
 On a new host, sign-in for sync only works once that domain is added to the Firebase project's authorized domains (see [Sync across devices](#sync-across-devices)).
 
@@ -206,7 +206,7 @@ Only the title and creator are sent, and only on that press. No API keys are nee
 
 ## Contributing
 
-This repository is private, so issues and pull requests are open to invited collaborators only. The whole app lives in `index.html`: styles at the top, markup in the middle and the script at the bottom. Please keep it free of build tools. The only outside code is the Firebase SDK, which loads from Google's CDN when someone signs in to sync or posts Rasu's postcard.
+Issues and pull requests are welcome. The whole app lives in `index.html`: styles at the top, markup in the middle and the script at the bottom. Please keep it free of build tools. The only outside code is the Firebase SDK, which loads from Google's CDN when someone signs in to sync or posts Rasu's postcard.
 
 Never commit credentials or anyone's personal details. To report a security problem, see [SECURITY.md](SECURITY.md).
 
