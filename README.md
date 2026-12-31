@@ -2,7 +2,7 @@
 
 A pocket museum for the music, books, web series and movies that moved you. Rasa is a single HTML file with no build step. It needs no account: sign in with Google only if you want the same shelf on all your devices.
 
-**Live demo:** [kuldeep-shr.github.io/rasa-vault](https://kuldeep-shr.github.io/rasa-vault/)
+**Status:** this repository is private, and the site at `kuldeep-shr.github.io/rasa-vault` is offline while it is. See [Deploy](#deploy) to bring it back. To use Rasa in the meantime, [run it locally](#run-it).
 
 ![Rasa showing four cards with title posters and Rasu the pet sitting on the dock](docs/screenshot.png)
 
@@ -42,8 +42,10 @@ npx live-server --port=5500
 
 Rasa is one static file, so any static host works:
 
-- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main`, root folder.
+- **GitHub Pages:** Settings → Pages → Deploy from a branch → `main`, root folder. On GitHub Free this only works while the repository is public. A private repository needs GitHub Pro or higher.
 - **Netlify or Cloudflare Pages:** upload the folder.
+
+To bring the site back at its old address, either make the repository public again or upgrade to GitHub Pro, then turn Pages on as above. Keeping that address matters: posted links point to it, and visitors who never signed in have their shelf stored in their browser under it, so on another address they'd start with an empty one.
 
 On a new host, sign-in for sync only works once that domain is added to the Firebase project's authorized domains (see [Sync across devices](#sync-across-devices)).
 
@@ -55,7 +57,7 @@ Every tab and window of the same browser shares that vault. A change made in one
 
 ## Sync across devices
 
-Sync is switched on by the Firebase web config in `SYNC` in `index.html`, and it's on in the live demo. With an empty `apiKey` there's no sync button and nothing changes.
+Sync is switched on by the Firebase web config in `SYNC` in `index.html`, and it's on in this repository. With an empty `apiKey` there's no sync button and nothing changes.
 
 With the config in, sync is still off for each visitor until they press **Sign in with Google** on their curator card, or **Sync devices ☁** under the sign. Until then, the page loads nothing from Google, unless the visitor posts Rasu's postcard (see [Postcards](#postcards)).
 
@@ -114,7 +116,7 @@ service cloud.firestore {
 
 The Firebase settings in `SYNC` in `index.html` (API key, project ID and so on) are meant to be public. They only identify the project, and the rules above keep each shelf private.
 
-A fork should use its own Firebase project, on the free Spark plan:
+A copy of Rasa should use its own Firebase project, on the free Spark plan:
 
 1. Create a project in the [Firebase console](https://console.firebase.google.com).
 2. Turn on **Authentication → Sign-in method → Google**, and add your site under **Authentication → Settings → Authorized domains**.
@@ -163,7 +165,7 @@ Only these plain numbers are sent. There are no cookies, and a title, note, shel
 
 To see which platform brings visitors, tag your links, for example `https://kuldeep-shr.github.io/rasa-vault/?ref=instagram`. GoatCounter lists each tag as a campaign.
 
-Counting is off while `STATS.code` in `index.html` is empty, and it only runs on `STATS.host`. A fork counts nothing until you put in your own GoatCounter code and host.
+Counting is off while `STATS.code` in `index.html` is empty, and it only runs on `STATS.host`. A copy on another host counts nothing until you put in your own GoatCounter code and host.
 
 To keep your own visits out of the numbers, open `https://kuldeep-shr.github.io/rasa-vault/#me` once in each browser you use, including the in-app browsers of Instagram, LinkedIn and the like, which keep their own storage. That browser then sends nothing at all, whichever link or network brought it, and Rasu confirms with "I won't count this browser ✓". Open `#me-off` to be counted again. It's only a flag in that browser's local storage, so clearing the site's data or using a private window brings counting back.
 
@@ -202,7 +204,9 @@ Only the title and creator are sent, and only on that press. No API keys are nee
 
 ## Contributing
 
-Issues and pull requests are welcome. The whole app lives in `index.html`: styles at the top, markup in the middle and the script at the bottom. Please keep it free of build tools. The only outside code is the Firebase SDK, which loads from Google's CDN when someone signs in to sync.
+This repository is private, so issues and pull requests are open to invited collaborators only. The whole app lives in `index.html`: styles at the top, markup in the middle and the script at the bottom. Please keep it free of build tools. The only outside code is the Firebase SDK, which loads from Google's CDN when someone signs in to sync or posts Rasu's postcard.
+
+Never commit credentials or anyone's personal details. To report a security problem, see [SECURITY.md](SECURITY.md).
 
 ## Credits
 

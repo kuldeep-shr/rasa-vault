@@ -1,21 +1,22 @@
-# Security Policy
+# Security policy
 
-## Supported Versions
+## Supported versions
 
-Use this section to tell people about which versions of your project are
-currently being supported with security updates.
+Rasa has no numbered releases. Only the latest version on `main` is supported.
 
-| Version | Supported          |
-| ------- | ------------------ |
-| 5.1.x   | :white_check_mark: |
-| 5.0.x   | :x:                |
-| 4.0.x   | :white_check_mark: |
-| < 4.0   | :x:                |
+## Reporting a vulnerability
 
-## Reporting a Vulnerability
+This repository is private, so open an issue here. Only people with access to the repository can see it. Please include:
 
-Use this section to tell people how to report a vulnerability.
+- what you found, and what someone could do with it
+- the steps to reproduce it
+- the browser and device you used
 
-Tell them where to go, how often they can expect to get an update on a
-reported vulnerability, what to expect if the vulnerability is accepted or
-declined, etc.
+Leave out real passwords, keys and other people's data, even as examples.
+
+## How Rasa protects data
+
+- Without signing in, a shelf stays in the visitor's own browser.
+- With sync on, a shelf is also kept in Cloud Firestore, where the security rules let only that Google account read or write it. Postcard emails and sent theories can be added from the app but never read back. The rules are in the [README](README.md#sync-across-devices).
+- The Firebase web config in `index.html` identifies the project and isn't a password. The rules are what keep data private, so any change to them needs a careful review.
+- A riddle link from **Leave a card** is lightly scrambled, not encrypted. It never carries the card's note.
