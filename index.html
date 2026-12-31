@@ -1116,7 +1116,7 @@
 
       /* ---------- Case files: the Holmes & Lupin serial, pinned to a cork board ---------- */
       /* Each chapter is a manila folder, joined to the next by red string; the one still to come is a sealed envelope.
-         Opening a folder reads the chapter on Watson's paper. */
+         Opening a folder reads the chapter on Watson's paper. The comic has a section of its own above them. */
       .btn.blue { --c: var(--blue); }
       .case-btn { position: relative; }
       .case-new {
@@ -1130,7 +1130,7 @@
       }
       /* Reading: a red thread under the title bar grows as you go down the page */
       .case-thread {
-        position: absolute; left: 0; bottom: -3px; width: calc(var(--p, 0) * 100%); height: 3px; background: #c62e2e; pointer-events: none;
+        position: absolute; left: 0; bottom: -3px; width: calc(var(--p, 0) * (100% - 6px)); height: 3px; background: #c62e2e; pointer-events: none;
         transition: width 0.12s linear;
       }
       .case-thread::after { content: ""; position: absolute; right: -6px; top: -4px; width: 11px; height: 11px; background: #c62e2e; border: 2px solid var(--ink); border-radius: 50%; }
@@ -1171,6 +1171,36 @@
         justify-self: center; padding: 4px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px; box-shadow: 2px 2px 0 var(--ink);
         font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;
       }
+
+      /* Two sections on the wall, each under a paper label: the comic, then the cases */
+      .case-sec { display: grid; gap: 16px; }
+      .case-sec-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; }
+      .case-label {
+        padding: 5px 16px 6px; background: var(--paper); border: 3px solid var(--ink); border-radius: 4px; box-shadow: 3px 3px 0 var(--ink); rotate: -1.2deg;
+        font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1; letter-spacing: -0.02em;
+      }
+      /* The comic's cover, taped to the cork */
+      .comic-cover {
+        position: relative; display: block; width: 100%; padding: 0; color: var(--ink); text-align: left; background: var(--yellow);
+        border: 3px solid var(--ink); border-radius: 4px; box-shadow: 6px 6px 0 var(--ink); rotate: 0.7deg; transition: box-shadow 0.25s;
+      }
+      .comic-cover::after {
+        content: ""; position: absolute; top: -14px; left: 50%; width: 92px; height: 27px; background: rgba(255, 255, 255, 0.62);
+        border-inline: 2px dashed rgba(20, 16, 90, 0.35); translate: -50% 0; rotate: -3deg;
+      }
+      @media (hover: hover) { .comic-cover:hover { box-shadow: 10px 10px 0 var(--ink); } .comic-cover:hover .btn { background: #fff; } }
+      .comic-cover:active { box-shadow: 2px 2px 0 var(--ink); }
+      .comic-art { position: relative; display: block; overflow: hidden; border-bottom: 3px solid var(--ink); }
+      .comic-art img { display: block; width: 100%; height: auto; aspect-ratio: 2.75; object-fit: cover; object-position: 50% 60%; background: #6d6478; }
+      .comic-title {
+        position: absolute; left: 3.2%; top: 5%; color: var(--yellow); font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif;
+        font-size: clamp(27px, 7.4vw, 50px); font-weight: 800; line-height: 0.9; letter-spacing: -0.04em;
+        -webkit-text-stroke: 7px var(--ink); paint-order: stroke fill; text-shadow: 4px 4px 0 var(--ink);
+      }
+      .comic-cap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 18px; padding: 13px 16px 15px; }
+      .comic-cap > span:first-child { flex: 1 1 230px; font-size: 15px; font-weight: 600; line-height: 1.4; }
+      .comic-cap b { font-weight: 700; }
+      .comic-cover > .case-tag { z-index: 2; }
 
       /* The wall: two folders a row (one on phones). The string and pins are drawn over them by the script. */
       .case-wall { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 62px 44px; padding: 34px 4px 10px; }
@@ -1248,8 +1278,7 @@
       /* Reading: the chapter on Watson's paper, clipped into the open folder */
       /* A second sheet peeks out from under the first */
       .case-paper {
-        --side: clamp(18px, 5.5vw, 54px);
-        position: relative; padding: clamp(26px, 5vw, 46px) var(--side) clamp(24px, 4vw, 40px);
+        position: relative; padding: clamp(26px, 5vw, 46px) clamp(18px, 5.5vw, 54px) clamp(24px, 4vw, 40px);
         color: #1d1a16; background: #fdf9ef; border: 3px solid var(--ink); border-radius: 3px;
         box-shadow: 9px 9px 0 0 #f3ecd9, 9px 9px 0 3px var(--ink), 13px 13px 0 3px var(--ink);
       }
@@ -1288,9 +1317,34 @@
       .case-card .lc-hat { justify-self: center; margin-bottom: 6px; }
       .case-card p { font-size: 0.95em; font-style: italic; line-height: 1.5; }
       .case-card .case-sign { margin-top: 6px; font-style: normal; font-variant: small-caps; text-align: right; }
-      /* A comic page, pasted in where its scene ends: small enough to see whole, with its space kept while it loads */
-      .case-text > .case-pic { width: min(100%, max(64vh, 460px)); margin: 1.6em auto; }
-      .case-pic img { display: block; width: 100%; height: auto; background: #c6c6c6; border: 3px solid var(--ink); border-radius: 3px; box-shadow: 5px 5px 0 var(--ink); }
+
+      /* The comic: its pages hang on Rasa's own blue, one under another, with a lime caption leading on to the next */
+      .case-dlg[data-mode="comic"] { --c: var(--yellow); --page: min(100%, max(80vh - 150px, 460px)); } /* a whole page and its title fit on the screen */
+      .case-dlg[data-mode="comic"] .case-body {
+        gap: 30px; color: var(--paper); background: radial-gradient(rgba(246, 242, 230, 0.17) 1.3px, transparent 1.8px) 0 0 / 11px 11px, var(--bg);
+      }
+      .case-dlg[data-mode="comic"] .btn { color: var(--ink); }
+      .comic-head { display: grid; gap: 14px; justify-items: center; text-align: center; }
+      .comic-head .comic-art { width: 100%; border: 3px solid var(--ink); border-radius: 4px; box-shadow: 7px 7px 0 var(--yellow); }
+      .comic-head .comic-title { margin: 0; text-align: left; }
+      .comic-title:focus, .comic-bar h4:focus, .comic-end h4:focus { outline: 0; }
+      .comic-head p { max-width: 34em; font-size: 16px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+      .comic-page { display: grid; justify-items: center; gap: 16px; scroll-margin-top: 70px; }
+      .comic-page:nth-of-type(3n + 1) { --sh: var(--pink); }
+      .comic-page:nth-of-type(3n + 2) { --sh: var(--yellow); }
+      .comic-page:nth-of-type(3n) { --sh: var(--mint); }
+      .comic-bar { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 4px 16px; width: var(--page); }
+      .comic-bar h4 { font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: clamp(21px, 3.4vw, 26px); font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; }
+      .comic-bar small { display: block; margin-bottom: 4px; font-family: "Space Grotesk", system-ui, sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
+      .comic-page > img { display: block; width: var(--page); height: auto; color: var(--ink); background: #c6c6c6; border: 3px solid var(--ink); border-radius: 3px; box-shadow: 7px 7px 0 var(--sh); }
+      .comic-then {
+        max-width: min(100%, 31em); padding: 10px 18px 11px; color: var(--ink); background: var(--yellow); border: 3px solid var(--ink); border-radius: 3px;
+        box-shadow: 4px 4px 0 var(--ink); rotate: -0.7deg; font-size: 16px; font-weight: 600; line-height: 1.4; text-align: center; text-wrap: balance;
+      }
+      .comic-end { display: grid; justify-items: center; gap: 14px; scroll-margin-top: 70px; text-align: center; }
+      .comic-end h4 { font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: clamp(30px, 6vw, 44px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; rotate: -1.5deg; }
+      .comic-end > p { max-width: 32em; font-size: 16px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+      .comic-end .case-acts { justify-content: center; }
 
       /* After the last line: the question, and for the open case a theory to seal and a vote */
       .case-end { display: grid; gap: 16px; margin-top: 34px; padding-top: 26px; border-top: 2px dashed rgba(29, 26, 22, 0.3); }
@@ -1356,10 +1410,10 @@
         .case-foot { margin-right: -84px; }
         .case-paper { box-shadow: 6px 6px 0 0 #f3ecd9, 6px 6px 0 3px var(--ink); }
         .case-text > .case-card { padding: 14px 16px 12px; }
-        /* On a phone it runs to the edges of the paper, so its words stay as big as they can */
-        .case-text > .case-pic { width: auto; margin-inline: calc(-1 * var(--side)); }
-        .case-pic img { border-inline: 0; border-radius: 0; box-shadow: none; }
         .case-next { align-items: flex-start; }
+        /* On a phone the comic runs from edge to edge, so its words stay as big as they can */
+        .comic-art img { aspect-ratio: 2.05; object-position: 74% 60%; }
+        .comic-page > img { width: calc(100% + 28px); max-width: none; margin-inline: -14px; border-inline: 0; border-radius: 0; box-shadow: none; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -5263,7 +5317,7 @@
         { at: () => shareBtn, title: "Share your shelf", text: "Turn your favourite cards into a picture for your Stories." },
         { at: () => rasaBtn, title: "Find your rasa", text: "Tap what each card left you with, from the nine feelings of Indian art. Rasa reads yours and makes it a picture." },
         { at: () => leaveBtn, title: "Leave a card", text: "Send a piece to a friend as a riddle, signed the way Lupin signs his. Can they beat Holmes's 11 minutes?" },
-        { at: () => caseBtn, title: "Case files", text: "Holmes & Lupin, a mystery in chapters. Read the cases so far, seal your theory, and be here when the next one opens." },
+        { at: () => caseBtn, title: "Case files", text: "Holmes & Lupin, a mystery in chapters. See it as a comic or read the cases, seal your theory, and be here when the next one opens." },
         { at: () => curBtn, title: "Make it yours", text: () => `Tap here to add your name.${syncReady ? " Sign in with Google to keep your shelf on all your devices." : ""}` },
         { end: true, at: () => pet, title: "You're all set!", text: "This is Rasu, your little buddy. Now add one thing you love." },
       ];
@@ -5556,7 +5610,7 @@
       // vote on its question, which goes to the visit counter as a plain number. A new chapter is one more entry in
       // CASES, with the sealed envelope moved after it.
       const caseBtn = $("#caseBtn"), caseDlg = $("#caseDlg"), caseBody = $("#caseBody"), caseNew = $("#caseNew"), caseThread = $("#caseThread"), caseFx = $("#caseFx");
-      const CASE_KEY = "rasaCases"; // {read: {n: time}, theory: {n: {t, at}}, vote: {n: {k, at}}}
+      const CASE_KEY = "rasaCases"; // {read: {n: time, comic: time}, theory: {n: {t, at}}, vote: {n: {k, at}}}
       const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
       const CASE_TILT = [-2, 1.6, -1.1, 2.1]; // degrees, one for each folder on the wall
       const CASE_PINS = ["#F48CC4", "#DCF54B", "#36A9F0", "#8F8AF8"];
@@ -5569,17 +5623,39 @@
         // A stub of brown wax in a tin holder, its wick pulled out: light shows through the hollow
         candle: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F48CC4"/><circle cx="50" cy="44" r="31" fill="#fff6c2" opacity=".55"/><g stroke="#14105a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="50" cy="80" rx="27" ry="7" fill="#c9ced8"/><path d="M76 78c9 0 11-9 3-10" fill="none"/><path d="M36 36v42c0 3.5 28 3.5 28 0V36" fill="#9a6a3e"/><path d="M36 47c9 3 19 3 28-1M36 56c9 3 19 3 28-1M36 65c9 3 19 3 28-1" fill="none" stroke="#6e4522" stroke-width="1.4"/><ellipse cx="50" cy="36" rx="14" ry="4.5" fill="#9a6a3e"/><ellipse cx="50" cy="36" rx="8.5" ry="2.4" fill="#DCF54B" stroke-width="1.6"/><path d="M70 30c7-5 5-13 9-17" fill="none"/></g></svg>`,
       };
-      // The comic pages: a "! name" line in a chapter shows docs/cases/name.webp, described here for anyone who can't see
-      // it. They're files of their own, so a visitor only downloads the pages of the chapter they open.
-      const CASE_PICS = {
-        "chapter-1-page-1": "Comic page, told in blocks. A countess gasps at a candlelit dinner. Holmes, one eye huge behind his magnifying glass, asks: “And the fish?” A butler lifts the lid off a turbot that seems to know something. Holmes pulls the pearls out of it, while a guest with a monocle holds up his watch and smiles.",
-        "chapter-1-page-2": "Comic page, told in blocks. A gentleman in a top hat leans on a cab in the fog. He pours the real pearls out of his hat into Holmes’s hand, leaves a card that says Paul Sernine, and walks away. A line of game chat reads: “Paul Sernine left the game.”",
-        "chapter-2": "Comic page, told in blocks. Holmes and Watson stop at the door of 221B, where the fire is lit and a violin stands in its open case. A knife pins Lupin’s card to the mantelpiece. His letter is a page of a book. Mrs Hudson remembers the man from the gas company, who winks. Holmes holds her photograph.",
-        "chapter-3": "Comic page, told in blocks. Orphée is on the stage of the Opéra-Comique, with Holmes and Watson in Box 11. A velvet case holds nothing but a card. A voice with no name says: “Good night, Mister Sherlock Holmes.” Holmes turns round, afraid, to a shut door.",
-        "chapter-4": "Comic page, told in blocks. Holmes and Watson climb down under the stage. The old prompter says his candle was left there for luck. Its wick pulls out, and light pours up through the middle. Under a magnifying glass, one spiral groove runs round the wax.",
-      };
-      // The chapters: one paragraph a line. "> " lines are a card in Lupin's hand, and a "! name" line is a comic page;
-      // *italic* and **bold** as marked.
+      // The comic: the same story in blocks, one entry a page. pic is docs/cases/pic.webp, n the case it's from, alt its
+      // words for anyone who can't see it, and then the caption that leads on to the next page, or from the last page to
+      // its case. The pictures are files of their own, so only someone who opens the comic downloads them.
+      const COMIC = [
+        {
+          pic: "chapter-1-page-1", n: 1,
+          alt: "A countess gasps at a candlelit dinner. Holmes, one eye huge behind his magnifying glass, asks: “And the fish?” A butler lifts the lid off a turbot that seems to know something. Holmes pulls the pearls out of it, while a guest with a monocle holds up his watch and smiles.",
+          then: "It had taken Holmes eleven minutes. Outside, somebody had been counting.",
+        },
+        {
+          pic: "chapter-1-page-2", n: 1,
+          alt: "A gentleman in a top hat leans on a cab in the fog. He pours the real pearls out of his hat into Holmes’s hand, leaves a card that says Paul Sernine, and walks away. A line of game chat reads: “Paul Sernine left the game.”",
+          then: "Try the letters of that name in another order, while we gallop home to Baker Street.",
+        },
+        {
+          pic: "chapter-2", n: 2,
+          alt: "Holmes and Watson stop at the door of 221B, where the fire is lit and a violin stands in its open case. A knife pins Lupin’s card to the mantelpiece. His letter is a page of a book, and the first letter of each line is red: P, A, R, I, S. Mrs Hudson remembers the man from the gas company, who winks. Holmes holds her photograph.",
+          then: "Read only the red letters of his note, from the top down. Then pack a bag.",
+        },
+        {
+          pic: "chapter-3", n: 3,
+          alt: "Orphée is on the stage of the Opéra-Comique, with Holmes and Watson in Box 11. A velvet case holds nothing but a card: “Look where all Paris is looking, and nobody sees.” A voice with no name says: “Good night, Mister Sherlock Holmes.” Holmes turns round, afraid, to a shut door.",
+          then: "Nobody answered. But Holmes had seen something at the edge of the stage. Look at the first picture again.",
+        },
+        {
+          pic: "chapter-4", n: 4,
+          alt: "Holmes and Watson climb down under the stage. The old prompter says his candle was left there for luck. Its wick pulls out, and light pours up through the middle. Under a magnifying glass, one spiral groove runs round the wax. What is on it?",
+          then: "What is on the wax? Watson wrote the answer down in Case Nº IV, and who it was that said good night.",
+        },
+      ];
+      const comicAt = (n) => COMIC.findIndex((p) => p.n === n) + 1; // the comic's first page for a case, or 0
+      const COMIC_ART = `<img src="docs/cases/comic-cover.webp" alt="" width="1044" height="450" decoding="async" />`;
+      // The chapters: one paragraph a line. "> " lines are a card in Lupin's hand; *italic* and **bold** as marked.
       const CASES = [
         {
           title: "The Gentleman in the Fog", filed: "2 Dec 2026", ev: "pearls",
@@ -5590,7 +5666,6 @@
             “The turbot, sir? It went back to the kitchen untouched.”
             “Then it is the one thing nobody searched.”
             The pearls were inside it. The second footman confessed before the sauce had cooled. It had taken Holmes eleven minutes.
-            ! chapter-1-page-1
             Outside, the fog had put out the street lamps. A slim gentleman was leaning on our cab as though it were his own. I knew him at once: the quiet guest who had sat at the Countess’s left, the only one at that table who had seemed amused.
             “Eleven minutes, Mr. Holmes. I had wagered on twelve.”
             “Then you have lost twice tonight,” said Holmes. “The pearls in that fish are paste. I bit one. The real ones are in your hat.”
@@ -5598,7 +5673,6 @@
             “A false name,” said Holmes.
             “Every letter of it is true. Only the order is a lie.” He touched his hat. “Good night, Mr. Holmes. I only needed you out of Baker Street tonight.”
             The fog took him.
-            ! chapter-1-page-2
             We drove home at a gallop. Our door was locked, our rooms exactly as we had left them. Holmes stood very still on the threshold. Then he crossed to the mantelpiece, and I saw his face change.
             What was missing, he made me swear never to write down. I have kept that oath for twenty years.
             Until Chapter II.`,
@@ -5624,7 +5698,6 @@
             It took Holmes eleven seconds. I counted. He crossed the room, stood a long moment with his back to me, and when he turned round he was holding her, more carefully than I have ever seen him hold anything.
             “Then he has stolen nothing,” I said.
             “He has stolen the only thing I had, Watson. The fact that I kept her.”
-            ! chapter-2
             He read the card again, slowly, the way he reads a cipher, and for the second time that night I saw his face change.
             “Pack a bag,” he said. “He has told us where he will be waiting.”
             I read that card a hundred times before I saw it.
@@ -5664,7 +5737,6 @@
             I have seen him face a loaded revolver without blinking. I had never once seen him afraid to turn round. He was afraid. He turned.
             Below us, at the very same moment, Orphée turned round too.
             The box was empty. The door was shut. On the stage Eurydice fell, and Orphée began to sing that he had lost her.
-            ! chapter-3
             Holmes did not move again until the last note. Then he said one word, very quietly, and I will not write it here.
             Not here. Some things belong in a museum.
             Chapter IV will hang in one.`,
@@ -5693,7 +5765,6 @@
             “It was never a candle,” said Holmes. “From Box Eleven you look down into it, as from no other seat in the house. When Orphée crossed the footlights, their light came up through the middle of it. A candle you could see through, Watson. He gave us the one seat in Paris from which it could be found.”
             So that was what he had seen below us in the last act, and why he had smiled.
             Then a woman had said good night behind him, and he had turned round.
-            ! chapter-4
             We had no phonograph. The night porter at our hotel had one, a Pathé with a horn like a brass lily, and for a louis and his low opinion of the English he carried it up to our rooms at one in the morning.
             Holmes fitted the cylinder himself. I have seen his hands steady over a lit fuse. They were not steady now. He set down the needle.
             A hiss, like rain on a far roof. A piano, very small, as if at the bottom of a well. And then her.
@@ -5741,8 +5812,8 @@
       const caseTime = (at) => new Date(at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
       const caseMark = () => upper(graphemes(curator.name || curator.user || "").find(isLetter) || "R"); // your initial, on your seal
       const caseInline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/\*(.+?)\*/g, "<i>$1</i>");
-      const caseLink = (n) => `${SITE_URL}?ref=case-share#case-${n}`;
-      let caseN = 0, caseIO = null, caseRO = null, caseKnocks = 0, caseUnsealed = false; // caseN: the case being read
+      const caseLink = (n) => `${SITE_URL}?ref=case-share#${n === "comic" ? n : `case-${n}`}`;
+      let caseN = 0, caseIO = null, caseRO = null, caseKnocks = 0, caseUnsealed = false; // caseN: the case being read, or "comic"
 
       function readCases() {
         let s = null;
@@ -5754,13 +5825,12 @@
       const keepCases = () => {
         try { localStorage.setItem(CASE_KEY, JSON.stringify(cs)); } catch {}
       };
-      const paintCaseBadge = () => (caseNew.hidden = !caseOut || !!cs.read[caseOut]); // "New" until the newest case is read
+      const paintCaseBadge = () => (caseNew.hidden = !!cs.read[caseOut] && !!cs.read.comic); // "New" until the newest case and the comic are read
       const caseSay = (msg) => {
         const el = caseBody.querySelector(".case-say");
         if (el) el.textContent = msg;
       };
 
-      const casePic = (name) => `<figure class="case-pic"><img src="docs/cases/${name}.webp" alt="${esc(CASE_PICS[name])}" width="1080" height="1350" decoding="async" /></figure>`;
       function caseText(src) {
         const out = [];
         let card = [];
@@ -5773,8 +5843,7 @@
           if (t.startsWith("> ")) card.push(t.slice(2));
           else {
             flush();
-            if (t.startsWith("! ")) out.push(casePic(t.slice(2)));
-            else if (t) out.push(`<p>${caseInline(t)}</p>`);
+            if (t) out.push(`<p>${caseInline(t)}</p>`);
           }
         }
         flush();
@@ -5792,7 +5861,7 @@
               <span class="case-meta">Opens here, in Rasa. Soon.</span>
             </button>`;
         const open = caseIsOpen(n), read = !!cs.read[n];
-        const tag = !Object.keys(cs.read).length && n === 1 ? "Start here" : !read && n === caseOut ? "New" : "";
+        const tag = n === 1 && !CASES.some((_, j) => cs.read[j + 1]) ? "Start here" : !read && n === caseOut ? "New" : "";
         return `<button class="case-file" type="button" data-case="${n}" data-tab="${caseNo(n)}" style="${tilt}" aria-label="${caseNo(n)}: ${esc(c.title)}. ${open ? "Open" : "Solved"}, a ${caseMins(c)} minute read${read ? ". Read" : ""}${tag ? `. ${tag}` : ""}.">
             ${tag ? `<span class="case-tag" aria-hidden="true">${tag}</span>` : ""}
             <span class="case-ev" aria-hidden="true">${CASE_EV[c.ev]}</span>
@@ -5815,8 +5884,18 @@
             <h3>Holmes &amp; Lupin</h3>
             <p>The night Sherlock Holmes met Arsène Lupin, from the private papers of John H. Watson, M.D. Read the cases in order: every clue is in the text.</p>
           </div>
-          <p class="case-count">${read} of ${caseOut} read${caseNext >= 0 ? ` · ${caseNo(caseNext + 1)} sealed` : ""}</p>
-          <div class="case-wall" id="caseWall">${CASES.map(caseFile).join("")}<svg class="case-strings" id="caseStrings" aria-hidden="true"></svg></div>
+          <section class="case-sec" aria-labelledby="comicSec">
+            <div class="case-sec-bar"><h4 class="case-label" id="comicSec">The comic</h4><p class="case-count">${COMIC.length} pages${cs.read.comic ? " · read" : ""}</p></div>
+            <button class="comic-cover" type="button" data-case="comic" aria-label="Read the comic: the story so far in ${COMIC.length} pages.">
+              ${cs.read.comic ? "" : '<span class="case-tag" aria-hidden="true">New</span>'}
+              <span class="comic-art">${COMIC_ART}<span class="comic-title">Holmes<br />&amp; Lupin</span></span>
+              <span class="comic-cap"><span><b>The story so far, in pictures.</b> A clue hides on every page.</span><span class="btn sm">Read the comic →</span></span>
+            </button>
+          </section>
+          <section class="case-sec" aria-labelledby="casesSec">
+            <div class="case-sec-bar"><h4 class="case-label" id="casesSec">The case files</h4><p class="case-count">${read} of ${caseOut} read${caseNext >= 0 ? ` · ${caseNo(caseNext + 1)} sealed` : ""}</p></div>
+            <div class="case-wall" id="caseWall">${CASES.map(caseFile).join("")}<svg class="case-strings" id="caseStrings" aria-hidden="true"></svg></div>
+          </section>
           <div class="case-lupin" id="caseLupin" role="status" aria-live="polite"></div>
           <p class="case-fine">Holmes and Watson belong to Arthur Conan Doyle, Lupin to Maurice Leblanc. Written with AI assistance.</p>`;
         caseDlg.scrollTop = 0;
@@ -5898,6 +5977,7 @@
               <h3 class="case-h" id="caseH" tabindex="-1">${esc(c.title)}</h3>
               <p class="case-by">From the private papers of John H. Watson, M.D.</p>
               <p class="case-info">${caseMins(c)} min read · filed ${c.filed}</p>
+              ${comicAt(n) ? `<button class="case-link case-to-comic" type="button" data-case="comic" data-page="${comicAt(n)}">See it as a comic →</button>` : ""}
             </header>
             <div class="case-text">${caseText(c.text)}</div>
             <section class="case-end" aria-label="${caseIsOpen(n) ? "The open case" : "Watson's question"}">${caseEnd(c, n)}</section>
@@ -5906,22 +5986,66 @@
             ${prev ? `<button class="btn sm" type="button" data-case="${n - 1}">← ${caseNo(n - 1)}</button>` : "<span></span>"}
             <button class="btn sm" type="button" data-case="wall">The evidence wall ↑</button>
           </nav>`;
+        caseBegin(n, ".case-end");
+        if (cs.vote[n]) paintVote(n);
+      }
+      // From the top, with the red thread at the start. Reaching the end (the question, for a case) counts as reading it.
+      function caseBegin(n, end) {
         caseDlg.scrollTop = 0;
         paintThread();
         caseRO?.disconnect();
         caseIO?.disconnect();
-        // Reaching the question at the end counts as reading the case
         caseIO = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && caseDone(n), { root: caseDlg });
-        caseIO.observe(caseBody.querySelector(".case-end"));
-        if (cs.vote[n]) paintVote(n);
+        caseIO.observe(caseBody.querySelector(end));
         $("#caseH").focus({ preventScroll: true });
         count(`case-${n}`, true);
       }
 
+      // ----- The comic -----
+      // Every page, one under another, each under its chapter's name with a way into the case itself. page: where to start.
+      function caseComic(page = 1) {
+        const last = COMIC.at(-1);
+        caseN = "comic";
+        caseDlg.dataset.mode = "comic";
+        $("#caseTitle").textContent = "The comic";
+        caseBody.innerHTML = `
+          <button class="case-link case-back" type="button" data-case="wall">← The evidence wall</button>
+          <header class="comic-head">
+            <div class="comic-art">${COMIC_ART}<h3 class="comic-title" id="caseH" tabindex="-1" aria-label="Holmes &amp; Lupin, the comic">Holmes<br />&amp; Lupin</h3></div>
+            <p>The night Sherlock Holmes met Arsène Lupin, block by block. A clue hides on every page.</p>
+          </header>
+          ${COMIC.map((p, i) => `
+            <section class="comic-page" aria-labelledby="comic-${i + 1}">
+              <div class="comic-bar">
+                <h4 id="comic-${i + 1}" tabindex="-1"><small>Page ${i + 1} of ${COMIC.length} · Chapter ${ROMAN[p.n - 1]}</small>${esc(CASES[p.n - 1].title)}</h4>
+                <button class="case-link" type="button" data-case="${p.n}">Read the full case →</button>
+              </div>
+              <img src="docs/cases/${p.pic}.webp" alt="${esc(p.alt)}" width="1080" height="1350" decoding="async" fetchpriority="${i === page - 1 ? "high" : "low"}" />
+              ${p === last ? "" : `<p class="comic-then">${esc(p.then)}</p>`}
+            </section>`).join("")}
+          <section class="comic-end" aria-labelledby="comicEnd">
+            <h4 id="comicEnd" tabindex="-1">To be continued…</h4>
+            <p>${esc(last.then)}</p>
+            <button class="btn yellow" type="button" data-case="${last.n}">Open ${caseNo(last.n)} →</button>
+            <div class="case-acts">${caseSendBtn("comic")}</div>
+            <p class="case-say" role="status" aria-live="polite"></p>
+          </section>`;
+        caseBegin("comic", ".comic-end");
+        if (page > 1) comicGo(page - 1, "auto");
+      }
+      // To a page (counting from 0) or, after the last, the end
+      function comicGo(i, how = calm() ? "auto" : "smooth") {
+        const stop = caseBody.querySelectorAll(".comic-page, .comic-end")[i];
+        if (!stop) return;
+        stop.scrollIntoView({ block: "start", behavior: how });
+        stop.querySelector("h4").focus({ preventScroll: true });
+      }
+
+      const caseSendBtn = (n) => (navigator.share ? `<button class="btn" type="button" data-case-act="send">Send ${n === "comic" ? "the comic" : "this case"} ↗</button>` : '<button class="btn" type="button" data-case-act="copy">Copy its link</button>');
       function caseEnd(c, n) {
         const qs = c.q.length > 1 ? `<ol class="case-q">${c.q.map((x) => `<li>${caseInline(x)}</li>`).join("")}</ol>` : `<p class="case-q">${caseInline(c.q[0])}</p>`;
         const acts = `<div class="case-acts">
-            ${navigator.share ? '<button class="btn" type="button" data-case-act="send">Send this case ↗</button>' : '<button class="btn" type="button" data-case-act="copy">Copy its link</button>'}
+            ${caseSendBtn(n)}
             <button class="btn mint" type="button" data-case-act="hang">Hang it in my museum ✦</button>
           </div>
           <p class="case-say" role="status" aria-live="polite"></p>`;
@@ -6047,10 +6171,10 @@
       }
 
       async function sendCase(n) {
-        const c = CASES[n - 1];
-        const text = `${caseNo(n)}: “${c.title}”. Sherlock Holmes meets Arsène Lupin, in a mystery you can solve.${caseNext >= 0 ? ` Chapter ${ROMAN[caseNext]} opens only in Rasa 🕵️` : ""}`;
+        const c = CASES[n - 1]; // the comic isn't one of them
+        const text = `${c ? `${caseNo(n)}: “${c.title}”` : "Holmes & Lupin, the comic"}. Sherlock Holmes meets Arsène Lupin, in a mystery you can solve.${caseNext >= 0 ? ` Chapter ${ROMAN[caseNext]} opens only in Rasa 🕵️` : ""}`;
         try {
-          await navigator.share({ title: `${caseNo(n)} · ${c.title}`, text, url: caseLink(n) });
+          await navigator.share({ title: c ? `${caseNo(n)} · ${c.title}` : "Holmes & Lupin, the comic", text, url: caseLink(n) });
           caseSay("Sent! Watson would approve ✦");
           count("case-sent", true);
         } catch (e) {
@@ -6079,14 +6203,15 @@
         checkDupe();
       }
 
-      function caseGo(n) {
+      function caseGo(n, page) {
+        if (n === "comic") return caseComic(page);
         const c = CASES[n - 1];
         if (!c) return caseWall();
         if (!c.sealed) return caseRead(n);
         if (caseN || !$("#caseWall")) caseWall(); // the sealed one is knocked on from the wall
         knockSeal(n);
       }
-      // n: a case to open straight away; 0 for the wall
+      // n: a case, or "comic", to open straight away; 0 for the wall
       function openCases(n = 0) {
         const fresh = !caseDlg.open;
         n ? caseGo(n) : caseWall();
@@ -6102,9 +6227,9 @@
       caseBody.addEventListener("click", (e) => {
         const v = e.target.closest("[data-vote]");
         if (v) return caseVote(caseN, v.dataset.vote);
-        const go = e.target.closest("[data-case]")?.dataset.case;
+        const to = e.target.closest("[data-case]"), go = to?.dataset.case;
         if (go === "wall") return caseWall(caseN);
-        if (go) return caseGo(Number(go));
+        if (go) return caseGo(Number(go) || go, Number(to.dataset.page) || 1);
         const act = e.target.closest("[data-case-act]")?.dataset.caseAct;
         if (act === "send") sendCase(caseN);
         else if (act === "copy") copyCase(caseN);
@@ -6137,17 +6262,22 @@
         caseSay("Sealed. Not even Lupin can read it 🕯️");
         if (first) count("theory-sealed", true); // only that a theory was sealed: never the theory itself
       });
-      // A comic page that can't load, offline say, leaves no hole: the chapter reads on without it
-      caseBody.addEventListener("error", (e) => e.target.closest(".case-pic")?.remove(), true); // error doesn't bubble
-      // ← and → turn to the case before or after
+      // ← and → turn to the case before or after, or the comic's page before or after
       caseDlg.addEventListener("keydown", (e) => {
-        if (caseDlg.dataset.mode !== "read" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
-        const to = e.key === "ArrowRight" ? caseN + 1 : e.key === "ArrowLeft" ? caseN - 1 : 0;
+        if (!caseN || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+        if (!step) return;
+        if (caseN === "comic") {
+          const now = [...caseBody.querySelectorAll(".comic-page, .comic-end")].findLastIndex((p) => p.offsetTop <= caseDlg.scrollTop + 80);
+          e.preventDefault();
+          return now + step < 0 ? caseDlg.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }) : comicGo(now + step);
+        }
+        const to = caseN + step;
         if (!CASES[to - 1] || CASES[to - 1].sealed) return;
         e.preventDefault();
         caseRead(to);
       });
-      caseDlg.addEventListener("scroll", () => caseDlg.dataset.mode === "read" && paintThread(), { passive: true });
+      caseDlg.addEventListener("scroll", () => caseN && paintThread(), { passive: true });
       caseBtn.addEventListener("click", () => openCases());
       $("#caseClose").addEventListener("click", () => caseDlg.close());
       let caseDown = false; // close on a backdrop click, as the other dialogs do
@@ -6156,12 +6286,12 @@
       caseDlg.addEventListener("close", () => {
         caseIO?.disconnect();
         caseRO?.disconnect();
-        if (/^#case/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+        if (/^#(case|comic$)/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
       });
-      // A link to #cases opens the wall, and #case-2 opens that case, on arrival or when the address changes
+      // A link to #cases opens the wall, #case-2 that case and #comic the comic, on arrival or when the address changes
       function openCaseFromHash() {
-        const m = /^#case(?:s|-files|-(\d+))?$/.exec(location.hash);
-        if (m) openCases(Number(m[1]) || 0);
+        const m = /^#(?:case(?:s|-files|-(\d+))?|(comic))$/.exec(location.hash);
+        if (m) openCases(m[2] || Number(m[1]) || 0);
       }
 
       // ---------- Start ----------
