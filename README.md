@@ -4,7 +4,7 @@ A pocket museum for the music, books, web series and movies that moved you. Rasa
 
 **Live demo:** [kuldeep-shr.github.io/rasa-vault](https://kuldeep-shr.github.io/rasa-vault/)
 
-![Rasa showing four cards with title posters and Rasu the pet sitting on the dock](docs/screenshot.png)
+![Rasa's home page: the sign, the Listening Room with four music cards, and Rasu the pet on the dock saying good evening](docs/screenshot.png)
 
 ## Features
 
