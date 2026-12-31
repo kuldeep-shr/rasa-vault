@@ -153,7 +153,7 @@
       .grid { display: grid; gap: clamp(52px, 7vw, 76px); }
       .room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 34px clamp(18px, 2.5vw, 28px); }
       .card {
-        position: relative; display: grid; perspective: 1200px; transform: rotate(calc(var(--tilt) * var(--tilt-k, 1)));
+        position: relative; display: grid; grid-template-columns: minmax(0, 1fr); perspective: 1200px; transform: rotate(calc(var(--tilt) * var(--tilt-k, 1)));
         transition: transform 0.35s var(--spring);
       }
       .card:focus-visible { outline-offset: 8px; transform: rotate(0deg) translate(-3px, -5px); }
@@ -166,7 +166,7 @@
         25% { transform: scale(1.07) rotate(-3deg); }
         75% { transform: scale(1.07) rotate(3deg); }
       }
-      .inner { display: grid; min-height: 290px; transform-style: preserve-3d; transition: transform 0.65s var(--spring); }
+      .inner { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 290px; transform-style: preserve-3d; transition: transform 0.65s var(--spring); }
       .card.flipped .inner { transform: rotateY(180deg); }
       .face {
         position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; background: #fff;
@@ -192,6 +192,8 @@
         font-size: 13px; letter-spacing: 0.1em; white-space: nowrap;
       }
       .bar > span svg { flex-shrink: 0; width: 24px; height: 24px; }
+      .bar > span { min-width: 0; }
+      .bar .nm { overflow: hidden; text-overflow: ellipsis; } /* a shelf of your own can have a long name */
       .body {
         position: relative; display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center;
         gap: 6px; padding: 20px 18px 24px; text-align: center;
@@ -344,7 +346,7 @@
       .room-tile svg { width: 30px; height: 30px; }
       .room.arrived .room-tile { animation: hop 0.6s var(--spring) 0.3s; } /* a new piece just came in */
       .room-title { display: grid; min-width: 0; color: var(--paper); }
-      .room-kind { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
+      .room-kind { font-size: 12px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; overflow-wrap: anywhere; }
       .room-name { font-family: "Bricolage Grotesque", "Space Grotesk", sans-serif; font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; line-height: 1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
       .room-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
       .room-count, .room-mood { padding: 4px 12px; border: 2px solid var(--ink); border-radius: 99px; font-weight: 700; white-space: nowrap; }
@@ -387,8 +389,16 @@
       .soon-room:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
       .soon-room > span:first-child { display: grid; place-items: center; flex-shrink: 0; width: 38px; height: 38px; background: #fff; border: 2px solid var(--ink); border-radius: 50%; }
       .soon-room svg { width: 26px; height: 26px; }
-      .soon-room b { display: block; font-size: 15px; }
+      .soon-room b { display: block; font-size: 15px; overflow-wrap: anywhere; }
       .soon-room small { display: block; font-size: 12px; font-weight: 600; }
+      .soon-new { background: var(--paper); border-style: dashed; }
+      .soon-new > span:first-child { font-size: 24px; font-weight: 700; line-height: 1; }
+      /* A room of your own can be changed from its sign */
+      .room-edit {
+        padding: 4px 12px; background: #fff; border: 2px solid var(--ink); border-radius: 99px; box-shadow: 2px 2px 0 var(--ink);
+        font-size: 12px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+      }
+      @media (hover: hover) { .room-edit:hover { background: var(--c); } }
       @media (max-width: 720px) {
         .room-meta { flex-basis: 100%; margin-left: 0; }
       }
@@ -421,6 +431,8 @@
       @media (hover: hover) { .f:hover { transform: translateY(-2px); } }
       .f[aria-pressed="true"] { transform: translateY(-2px); box-shadow: 0 0 0 3px var(--ink), 0 0 0 6px #fff; }
       .f .n { min-width: 22px; padding: 1px 6px; background: var(--ink); color: #fff; border-radius: 99px; font-size: 11px; text-align: center; }
+      .f-new { padding-right: 13px; background: none; border: 2px dashed rgba(255, 255, 255, 0.7); color: #fff; }
+      @media (hover: hover) { .f-new:hover { background: #fff; color: var(--ink); } }
       .sep { flex-shrink: 0; width: 3px; height: 30px; background: rgba(255, 255, 255, 0.3); border-radius: 3px; }
       .dock > .btn { flex-shrink: 0; box-shadow: 3px 3px 0 #fff; }
       @media (hover: hover) { .dock > .btn:hover { box-shadow: 5px 5px 0 #fff; } }
@@ -522,11 +534,13 @@
       .pick input { position: absolute; inset: 0; opacity: 0; cursor: inherit; }
       .pick span {
         display: block; padding: 7px 12px; background: #fff; border: 2.5px solid var(--ink); border-radius: 10px;
-        font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase;
+        font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; overflow-wrap: anywhere;
         transition: transform 0.15s, box-shadow 0.15s, background-color 0.15s;
       }
       .pick input:checked + span { background: var(--c); transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
       .pick input:focus-visible + span { outline: 3px dashed var(--ink); outline-offset: 2px; }
+      .pick-new { padding: 7px 12px; border: 2.5px dashed var(--ink); border-radius: 10px; font-size: 13px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+      @media (hover: hover) { .pick-new:hover { background: var(--paper); } }
       .dlg-body .btn { width: 100%; margin-top: 4px; padding: 15px; font-size: 16px; }
       /* Typing something the vault already has points to that card instead of making a second one */
       .dupe {
@@ -626,6 +640,37 @@
       .dlg-body .sync .btn { margin-top: 2px; padding: 12px; font-size: 14px; }
       .sync-link { padding: 2px 6px; background: none; border: 0; font-family: inherit; cursor: var(--cur-hot); }
       .sync-link[hidden] { display: none; }
+
+      /* ---------- A shelf of your own: its name, icon and colour, under a sign that shows how it will look ---------- */
+      .shelf-dlg { width: min(440px, 100% - 2 * var(--edge)); }
+      .shelf-see {
+        display: flex; align-items: center; gap: 16px; min-width: 0; padding: 16px; background: var(--bg);
+        border: 3px solid var(--ink); border-radius: 14px;
+      }
+      .shelf-see .room-tile { transition: background-color 0.2s; }
+      .shelf-see .room-name { font-size: 26px; }
+      .field > p { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+      .field > p small { margin-left: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; text-transform: none; opacity: 0.75; }
+      .ideas { display: flex; flex-wrap: wrap; gap: 8px; }
+      .ideas button { padding: 5px 11px; background: #fff; border: 2px solid var(--ink); border-radius: 99px; font-size: 13px; font-weight: 700; transition: background-color 0.15s; }
+      @media (hover: hover) { .ideas button:hover { background: var(--yellow); } }
+      .icon-row { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 6px; }
+      .icon-row button, .icon-row input {
+        display: grid; place-items: center; width: 100%; min-width: 0; aspect-ratio: 1; padding: 0; background: var(--paper); border: 2.5px solid var(--ink);
+        border-radius: 10px; font-size: clamp(15px, 4.6vw, 20px); line-height: 1; text-align: center; transition: transform 0.15s var(--spring), background-color 0.15s;
+      }
+      .icon-row input { display: block; font-size: 16px; border-style: dashed; }
+      .icon-row input::placeholder { color: var(--ink); opacity: 0.6; }
+      .icon-row button[aria-pressed="true"], .icon-row input.on { background: var(--c); border-style: solid; transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink); }
+      .swatches { display: grid; grid-template-columns: repeat(9, minmax(0, 36px)); gap: 8px; }
+      .swatches button { aspect-ratio: 1; background: var(--s); border: 2.5px solid var(--ink); border-radius: 50%; transition: transform 0.15s var(--spring); }
+      .swatches button[aria-pressed="true"] { transform: translate(-2px, -2px) scale(1.1); box-shadow: 0 0 0 3px #fff inset, 3px 3px 0 var(--ink); }
+      .shelf-say { font-size: 14px; font-weight: 700; }
+      .shelf-say:empty { display: none; }
+      .shelf-rm { display: grid; gap: 10px; padding: 12px 14px 14px; background: var(--paper); border: 2.5px dashed var(--ink); border-radius: 12px; }
+      .shelf-rm label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; }
+      .shelf-rm select { padding: 9px 10px; background: #fff; color: inherit; font-family: inherit; font-size: 16px; cursor: var(--cur-hot); }
+      .dlg-body .shelf-rm .btn { margin: 0; padding: 11px; font-size: 13px; }
 
       /* ---------- Share my shelf ---------- */
       .share-dlg { width: min(400px, 100% - 2 * var(--edge)); }
@@ -898,8 +943,9 @@
       /* Phones: the dialog uses more of the screen and the shelves sit in a 2 × 2 grid */
       @media (max-width: 520px) {
         dialog { --edge: 14px; box-shadow: 6px 6px 0 var(--ink); }
-        .picks { display: grid; grid-template-columns: 1fr 1fr; }
+        .picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
         .pick span { text-align: center; }
+        .pick-new:nth-child(odd) { grid-column: 1 / -1; } /* alone on the last row, it takes all of it */
         .about-card { padding: 20px 18px; }
         .about-card dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
         .about-card dd + dt { margin-top: 10px; }
@@ -1413,7 +1459,7 @@
           </aside>
         </div>
         <ul class="about-values">
-          <li style="--v: var(--pink)"><b>One shelf, four kinds</b><p>Music, books, web series and movies together, instead of spread over four apps.</p></li>
+          <li style="--v: var(--pink)"><b>One shelf, every kind</b><p>Music, books, web series and movies together, instead of spread over four apps. Into something else too? Add a shelf of your own.</p></li>
           <li style="--v: var(--blue)"><b>Yours alone</b><p>No account needed, no ads, no cookies. Your shelf lives in this browser, unless you sign in with Google to sync it across your devices; then it's also kept in Rasa's database, where only your account can read it. Rasa only counts visits, saves and the feedback you send, as plain numbers, and a title and its creator leave only when it looks up a cover.</p></li>
           <li style="--v: var(--mint)"><b>Kept, not scrolled</b><p>No feed, no likes, no streaks. Nothing here is built to keep you busy.</p></li>
         </ul>
@@ -1465,7 +1511,7 @@
             <div class="drop-wrap">
               <label class="drop" id="drop" title="Add a photo: pick, drop or paste one">
                 <input class="sr" id="fPhoto" type="file" accept="image/*" aria-label="Add a photo" />
-                <span><b>+</b><span id="dropTxt">Photo</span><small>auto if empty</small></span>
+                <span><b>+</b><span id="dropTxt">Photo</span><small id="dropAuto">auto if empty</small></span>
                 <img id="fPreview" alt="" hidden />
               </label>
               <button class="x drop-x" id="photoX" type="button" aria-label="Remove photo" hidden>✕</button>
@@ -1493,6 +1539,41 @@
             </div>
           </details>
           <button class="btn mint" id="fSubmit" type="submit">Save to vault</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- A shelf of your own: games, podcasts, recipes, anything. The sign on top shows how its room will look. -->
+    <dialog id="shelfDlg" class="shelf-dlg" aria-labelledby="shelfTitle">
+      <form id="shelfForm">
+        <div class="dlg-bar">
+          <h2 id="shelfTitle">Your own shelf</h2>
+          <button class="x" id="shelfClose" type="button" aria-label="Close">✕</button>
+        </div>
+        <div class="dlg-body">
+          <div class="shelf-see" id="sSee" aria-hidden="true"></div>
+          <div class="field" id="sIdeasBox">
+            <p id="sIdeasQ">Start with one of these</p>
+            <div class="ideas" id="sIdeas" role="group" aria-labelledby="sIdeasQ"></div>
+          </div>
+          <div class="field">
+            <label for="sName">Name</label>
+            <input class="inp" id="sName" required maxlength="20" pattern=".*\S.*" placeholder="Games, recipes, sneakers…" autocomplete="off" />
+          </div>
+          <div class="field">
+            <p id="sIconsQ">Icon <small>or type your own emoji in the last box</small></p>
+            <div class="icon-row" id="sIcons" role="group" aria-labelledby="sIconsQ"></div>
+          </div>
+          <div class="field">
+            <p id="sColorsQ">Colour</p>
+            <div class="swatches" id="sColors" role="group" aria-labelledby="sColorsQ"></div>
+          </div>
+          <p class="shelf-say" id="sSay" role="status"></p>
+          <button class="btn mint" id="sSave" type="submit">Open the room ✦</button>
+          <div class="shelf-rm" id="sRemove" hidden>
+            <label id="sMove"><span id="sMoveTxt"></span><select class="inp" id="sTo"></select></label>
+            <button class="btn" id="sGone" type="button">Remove this shelf</button>
+          </div>
         </div>
       </form>
     </dialog>
@@ -1712,9 +1793,129 @@
       let filter = "all", editingId = null, editFrom = null, formRating = 0, formRasa = "", formAfter = "", toastTimer, spotTimer, lastPick;
       const flipped = new Set();
 
+      const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
+      const graphemes = (s) => (segmenter ? [...segmenter.segment(s)].map((g) => g.segment) : [...s]);
+
+      // ---------- Shelves of your own ----------
+      // Beside the four that come with Rasa, anyone can open shelves for whatever else they love. Each is kept as a name, an
+      // icon and a colour under a key that never changes, so renaming one leaves its cards alone. It joins CATS and ICONS
+      // like the built-in ones, and everything that works on a shelf (rooms, search, pictures, sync) works on it too.
+      const OWN_KEY = "rasaShelves"; // {key: {label, icon, color, added, updated, gone}}
+      const OWN_COLORS = ["#8F8AF8", "#FF9A3D", "#3CCFB4", "#FF7A6B", "#D6A2FF", "#FFC94D", "#F6F2E6", "#F48CC4", "#9BCB3B"];
+      const OWN_ICONS = ["🎮", "🎙️", "🌸", "🎨", "🗺️", "🍜", "💥", "📜", "🎭", "📷", "⚽", "🧶", "🌱", "👟", "🐾", "🏛️", "⭐"];
+      // Well-known interests get a room name, a singular and a hello of their own, however the name was typed in.
+      // art: where covers can come from (podcasts are in Apple's catalogue, and TVmaze knows anime)
+      const OWN_IDEAS = [
+        { label: "Games", one: "Game", room: "The Arcade", icon: "🎮", color: "#8F8AF8", talk: "Press start!" },
+        { label: "Podcasts", one: "Podcast", room: "The Sound Booth", icon: "🎙️", color: "#FF9A3D", talk: "Shh, we're on air.", art: "podcast" },
+        { label: "Anime", one: "Anime", room: "The Anime Den", icon: "🌸", color: "#D6A2FF", talk: "Just one more arc…", art: "series" },
+        { label: "Art", one: "Artwork", room: "The Gallery", icon: "🎨", color: "#3CCFB4", talk: "Look, don't touch!" },
+        { label: "Places", one: "Place", room: "The Map Room", icon: "🗺️", color: "#FFC94D", talk: "Passport, please!" },
+        { label: "Food", one: "Dish", room: "The Kitchen", icon: "🍜", color: "#FF7A6B", talk: "Now I'm hungry." },
+        { label: "Comics", one: "Comic", room: "The Comic Corner", icon: "💥", color: "#FFC94D", talk: "Pow! Zap!" },
+        { label: "Poems", one: "Poem", room: "The Poets' Corner", icon: "📜", color: "#F6F2E6", talk: "Read it out loud!" },
+      ];
+      const ideaFor = (label) => OWN_IDEAS.find((i) => i.label.toLowerCase() === label.toLowerCase());
+      const isOwn = (k) => typeof k === "string" && /^my-[\p{L}\p{M}\p{N}-]{1,40}$/u.test(k);
+      const tidyLabel = (s) => graphemes(String(s ?? "").replace(/\s+/g, " ").trim()).slice(0, 20).join("").trim();
+
+      function cleanShelf(s, k) {
+        const bare = k.slice(3); // a card can arrive before its shelf's details do: until then, the key names it
+        return {
+          label: tidyLabel(s?.label) || tidyLabel(bare[0].toUpperCase() + bare.slice(1)),
+          icon: (graphemes(String(s?.icon ?? "").trim())[0] || "⭐").slice(0, 16),
+          color: /^#[0-9a-f]{6}$/i.test(s?.color) ? s.color : OWN_COLORS[0],
+          added: Number(s?.added) || 0,
+          updated: Number(s?.updated) || 0, // between tabs and devices, the newer copy wins
+          gone: s?.gone === true, // removed, kept as a note so another device doesn't bring it back
+        };
+      }
+      // What the rest of the page needs to know about a shelf, as in CATS
+      function shelfFacts({ label, icon, color }) {
+        const idea = ideaFor(label), thing = idea?.one.toLowerCase(), a = /^[aeiou]/.test(thing) ? "an" : "a";
+        const rgb = [1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16));
+        return {
+          own: true, label, icon, color, one: idea?.one || label, room: idea?.room || `The ${label.replace(/^the /i, "")} Room`,
+          piece: thing || "piece", bg: ALL.bg, dots: `rgba(${rgb},.22)`, art: idea?.art || "", talk: idea?.talk || `Ooh, ${label}!`,
+          kind: thing ? `${a[0].toUpperCase()}${a.slice(1)} ${thing}` : `A piece from the ${label} shelf`,
+          just: thing ? `just ${a} ${thing}` : "just a thing", says: "Stays like a memory!",
+        };
+      }
+      const shelfIcon = (icon) =>
+        `<svg viewBox="0 0 100 100" aria-hidden="true"><text x="50" y="77" font-size="74" font-weight="700" font-family="'Space Grotesk', system-ui, sans-serif" text-anchor="middle" fill="#14105a">${esc(icon)}</text></svg>`;
+
+      const readOwn = () => {
+        try { return localStorage.getItem(OWN_KEY); } catch { return null; }
+      };
+      function parseOwn(raw) {
+        let data = null;
+        try { data = JSON.parse(raw); } catch {}
+        return Object.fromEntries(Object.entries(data && typeof data === "object" ? data : {}).filter(([k]) => isOwn(k)).map(([k, s]) => [k, cleanShelf(s, k)]));
+      }
+      let ownStored = readOwn(), own = parseOwn(ownStored);
+      let guest = null; // a shelf that came with a friend's card, open only while the card form is, until it's saved
+      let shelvesPainted = "";
+
+      function saveOwn(fromCloud = false) {
+        const json = JSON.stringify(own);
+        try {
+          localStorage.setItem(OWN_KEY, json);
+          ownStored = json;
+        } catch {}
+        if (!fromCloud) cloud?.shelves();
+      }
+      // Take in what another tab saved, as pull() does for cards. Returns true when a shelf changed.
+      function pullOwn() {
+        const raw = readOwn();
+        if (raw == null || raw === ownStored) return false;
+        ownStored = raw;
+        own = parseOwn(raw);
+        return true;
+      }
+      function keepShelf(k, facts) {
+        pullOwn();
+        own[k] = cleanShelf({ added: Date.now(), ...own[k], gone: false, ...facts, updated: Date.now() }, k);
+        saveOwn();
+      }
+      function addShelf(k) {
+        const s = (guest?.key === k && guest) || own[k] || cleanShelf(null, k);
+        CATS[k] = shelfFacts(s);
+        ICONS[k] = shelfIcon(s.icon);
+      }
+      // Put your own shelves after the built-in ones, oldest first. A shelf with cards always shows, even one removed on
+      // another device while this one was adding to it, so a card is never left without a room.
+      function buildShelves() {
+        const keys = Object.keys(own).filter((k) => !own[k].gone).sort((a, b) => own[a].added - own[b].added || (a < b ? -1 : 1));
+        if (guest) keys.push(guest.key);
+        for (const x of vault) if (isOwn(x.category)) keys.push(x.category);
+        for (const k of Object.keys(CATS)) if (CATS[k].own) delete CATS[k], delete ICONS[k];
+        new Set(keys).forEach(addShelf);
+        const now = JSON.stringify(Object.entries(CATS).map(([k, c]) => [k, c.label, c.icon, c.color]));
+        if (now === shelvesPainted) return;
+        shelvesPainted = now;
+        filtersEl.innerHTML =
+          [["all", "All", "#fff"], ...Object.entries(CATS).map(([k, c]) => [k, c.label, c.color])]
+            .map(([k, label, color]) => `<button class="f" type="button" data-f="${k}" style="--c:${color}" aria-pressed="false">${esc(label)}<span class="n">0</span></button>`)
+            .join("") + '<button class="f f-new" type="button" data-shelf="" aria-label="Add a shelf of your own" aria-haspopup="dialog">+ Shelf</button>';
+        const picked = form.elements.cat?.value;
+        $("#picks").innerHTML =
+          Object.entries(CATS)
+            .map(([k, c]) => `<label class="pick" style="--c:${c.color}"><input type="radio" name="cat" value="${k}" /><span>${esc(c.one)}</span></label>`)
+            .join("") + '<button class="pick-new" id="pickNew" type="button" aria-haspopup="dialog">+ Your own</button>';
+        if (picked) pickShelf(CATS[picked] ? picked : "book");
+        if (filter !== "all" && !CATS[filter]) { // the shelf being looked at was removed in another tab or device
+          filter = "all";
+          pet.style.setProperty("--pet", "#DCF54B");
+        }
+      }
+
       // ---------- Storage ----------
       function clean(x) {
-        if (!x || typeof x !== "object" || !Object.hasOwn(CATS, x.category) || typeof x.title !== "string") return null;
+        if (!x || typeof x !== "object" || typeof x.title !== "string") return null;
+        if (!Object.hasOwn(CATS, x.category)) {
+          if (!isOwn(x.category)) return null;
+          addShelf(x.category);
+        }
         // Older saves have no rating/note: borrow them from the matching seed item
         const seed = SEED.find((s) => s.id === x.id && s.title === x.title) || {};
         const rating = Math.round(Number(x.rating ?? seed.rating) || 0);
@@ -1809,8 +2010,9 @@
       // changes show here too, and every change starts with it, so an older copy here never writes over them.
       // Returns true when the vault changed.
       function pull() {
+        const shelves = pullOwn();
         const raw = readStore();
-        if (raw == null || raw === stored) return false; // unreadable, never saved, or nothing new
+        if (raw == null || raw === stored) return shelves; // unreadable, never saved, or nothing new
         stored = raw;
         vault = load(raw);
         for (const id of flipped) if (!vault.some((x) => x.id === id)) flipped.delete(id);
@@ -1832,14 +2034,6 @@
       const half = phrases.map((p) => `<span>${p}</span><i>✦</i>`).join("").repeat(3);
       $("#mq").innerHTML = `<div class="mq-half">${half}</div><div class="mq-half">${half}</div>`;
 
-      filtersEl.innerHTML = [["all", "All", "#fff"], ...Object.entries(CATS).map(([k, c]) => [k, c.label, c.color])]
-        .map(([k, label, color]) => `<button class="f" type="button" data-f="${k}" style="--c:${color}" aria-pressed="false">${label}<span class="n">0</span></button>`)
-        .join("");
-
-      $("#picks").innerHTML = Object.entries(CATS)
-        .map(([k, c]) => `<label class="pick" style="--c:${c.color}"><input type="radio" name="cat" value="${k}" /><span>${c.one}</span></label>`)
-        .join("");
-
       fStars.innerHTML = [1, 2, 3, 4, 5]
         .map((v) => `<button type="button" data-v="${v}" aria-label="${v} star${v > 1 ? "s" : ""}">★</button>`)
         .join("");
@@ -1851,11 +2045,12 @@
       const matches = (x, term) => !term || `${x.title} ${x.creator} ${x.note} ${rasaWords(x)}`.toLowerCase().includes(term);
 
       function render(animate = true, popId = null) {
+        buildShelves();
         const term = q.value.trim().toLowerCase();
         const list = vault.filter((x) => (filter === "all" || x.category === filter) && matches(x, term)).reverse();
         const n = vault.length;
 
-        filtersEl.querySelectorAll(".f").forEach((b) => {
+        filtersEl.querySelectorAll("[data-f]").forEach((b) => {
           const k = b.dataset.f;
           b.setAttribute("aria-pressed", k === filter);
           b.querySelector(".n").textContent = k === "all" ? n : vault.filter((x) => x.category === k).length;
@@ -1876,7 +2071,8 @@
       // ---------- Rooms ----------
       // Each shelf's cards hang together in a room of their own, in the dock's order and newest first inside, so a new
       // card joins the others of its kind. Every room ends with an empty frame that adds the next piece straight to it.
-      // Under All, a shelf with nothing on it yet waits under "Opening soon". A search shows only the rooms it finds in.
+      // Under All, a shelf with nothing on it yet waits under "Opening soon", beside the way to open one of your own.
+      // A search shows only the rooms it finds in.
       function roomsHTML(list, animate, popId) {
         const searching = !!q.value.trim();
         let i = 0;
@@ -1886,8 +2082,8 @@
           const cards = here.map((x) => cardHTML(x, i++, animate || x.id === popId)).join("");
           return roomHTML(k, here.length, cards + (searching ? "" : frameHTML(k, animate, i)));
         });
-        const unopened = filter === "all" && !searching ? Object.keys(CATS).filter((k) => !vault.some((x) => x.category === k)) : [];
-        return rooms.join("") + (unopened.length ? soonHTML(unopened) : "");
+        const unopened = Object.keys(CATS).filter((k) => !vault.some((x) => x.category === k));
+        return rooms.join("") + (filter === "all" && !searching ? soonHTML(unopened) : "");
       }
 
       // The sign speaks for the whole room, whatever a search shows: its pieces, their average and its mood, the rasa
@@ -1902,10 +2098,11 @@
           <section class="room" data-room="${k}" style="--c:${c.color}" aria-labelledby="room-${k}">
             <div class="room-sign">
               <span class="room-tile" aria-hidden="true"><span>${ICONS[k]}</span></span>
-              <h2 class="room-title" id="room-${k}"><span class="room-kind">${c.label}<span class="sr">:</span></span> <span class="room-name">${c.room}</span></h2>
+              <h2 class="room-title" id="room-${k}"><span class="room-kind">${esc(c.label)}<span class="sr">:</span></span> <span class="room-name">${esc(c.room)}</span></h2>
               <p class="room-meta">
                 <span class="room-count">${count}</span>
                 ${r ? `<span class="room-mood${r.dark ? " dark" : ""}" style="--r:${r.color}" title="The rasa most cards here share: ${r.name} · ${r.gloss}"><span aria-hidden="true">${r.sym}</span> Feels like ${r.en}</span>` : ""}
+                ${c.own ? `<button class="room-edit" type="button" data-shelf="${k}" aria-label="Edit the ${esc(c.label)} shelf">Edit ✎</button>` : ""}
               </p>
             </div>
             <div class="room-cards">${inner}</div>
@@ -1920,7 +2117,8 @@
       const soonHTML = (ks) => `
         <section class="soon" aria-labelledby="soonTitle">
           <h2 id="soonTitle">Opening soon</h2>
-          ${ks.map((k) => `<button class="soon-room" type="button" data-add="${k}" style="--c:${CATS[k].color}"><span aria-hidden="true">${ICONS[k]}</span><span><b>${CATS[k].room}</b><small>Hang the first ${CATS[k].piece}</small></span></button>`).join("")}
+          ${ks.map((k) => `<button class="soon-room" type="button" data-add="${k}" style="--c:${CATS[k].color}"><span aria-hidden="true">${ICONS[k]}</span><span><b>${esc(CATS[k].room)}</b><small>Hang the first ${CATS[k].piece}</small></span></button>`).join("")}
+          <button class="soon-room soon-new" type="button" data-shelf="" aria-haspopup="dialog"><span aria-hidden="true">+</span><span><b>A room of your own</b><small>Games, podcasts, anything</small></span></button>
         </section>`;
 
       // A poster made from the title (color picked from the title), shown until a real photo is added
@@ -1948,7 +2146,7 @@
             style="--c:${c.color};--tilt:${tilt}deg;--i:${Math.min(i, 12)};--p:${x.rating ? x.rating * 20 : 35}%" aria-label="${t}${by ? ` by ${by}` : ""}. Press Enter to flip.">
             <div class="inner">
               <div class="face front"${isFlipped ? " inert" : ""}>
-                <div class="bar"><span>${ICONS[x.category]}${c.one}</span><button class="x" type="button" data-act="del" aria-label="Delete ${t}">✕</button></div>
+                <div class="bar"><span>${ICONS[x.category]}<span class="nm">${esc(c.one)}</span></span><button class="x" type="button" data-act="del" aria-label="Delete ${t}">✕</button></div>
                 <div class="cover${fetching.has(x.id) ? " loading" : ""}">${art}${img ? "" : `<button class="add-photo" type="button" data-act="photo" aria-label="Add a photo for ${t}">+ Photo</button>`}</div>
                 <div class="body">
                   <h3>${t}</h3>
@@ -1967,7 +2165,7 @@
                   </div>` : ""}
                   <p class="note">${x.note ? esc(x.note) : "<em>No note yet. What made it stick?</em>"}</p>
                   <div class="rate" role="group" aria-label="Rating">${stars}</div>
-                  <div class="acts"><button class="btn sm" type="button" data-act="edit">Edit</button><button class="btn sm yellow" type="button" data-act="hype">Hype it ✦</button><button class="btn sm" type="button" data-act="card">Leave a card 🎩</button>${img || !AUTO_PHOTOS ? "" : '<button class="btn sm" type="button" data-act="auto">Find photo ✦</button>'}</div>
+                  <div class="acts"><button class="btn sm" type="button" data-act="edit">Edit</button><button class="btn sm yellow" type="button" data-act="hype">Hype it ✦</button><button class="btn sm" type="button" data-act="card">Leave a card 🎩</button>${img || !findsArt(x.category) ? "" : '<button class="btn sm" type="button" data-act="auto">Find photo ✦</button>'}</div>
                 </div>
               </div>
             </div>
@@ -1982,9 +2180,10 @@
             <button class="btn" type="button" data-clear>Clear search</button></div>`;
         }
         const c = CATS[filter];
-        return `<div class="empty"><b>∅</b><h2>${c ? `No ${c.label.toLowerCase()} yet` : "The vault is empty"}</h2>
-          <p>Every vault starts with one thing you couldn't stop thinking about.</p>
-          <button class="btn yellow" type="button" data-add="${c ? filter : ""}">+ Add ${c ? `to ${c.label}` : "your first one"}</button></div>`;
+        return `<div class="empty"><b>∅</b><h2>${c ? (c.own ? `${esc(c.room)} is open` : `No ${c.label.toLowerCase()} yet`) : "The vault is empty"}</h2>
+          <p>Every ${c?.own ? "room" : "vault"} starts with one thing you couldn't stop thinking about.</p>
+          <button class="btn yellow" type="button" data-add="${c ? filter : ""}">+ Add ${c ? `to ${esc(c.label)}` : "your first one"}</button>
+          ${c?.own ? `<button class="btn sm" type="button" data-shelf="${filter}">Edit this shelf ✎</button>` : ""}</div>`;
       }
 
       function setFilter(f, quiet = false) {
@@ -1995,7 +2194,7 @@
         pet.style.setProperty("--pet", CATS[f]?.color || "#DCF54B");
         render();
         showFilter();
-        if (!quiet) toast(SHELF_TALK[f]);
+        if (!quiet) toast(SHELF_TALK[f] || CATS[f].talk);
       }
 
       // Narrow screens scroll the shelves sideways: fade the edge that hides more of them,
@@ -2137,7 +2336,15 @@
       }
 
       // ---------- Dialog ----------
-      const tint = (cat) => dlg.style.setProperty("--c", CATS[cat].color);
+      // The form takes the shelf's colour, and says whether Rasa can look up a cover for it
+      function tint(cat) {
+        dlg.style.setProperty("--c", CATS[cat].color);
+        $("#dropAuto").hidden = !findsArt(cat);
+      }
+      function pickShelf(k) {
+        form.elements.cat.value = k;
+        tint(k);
+      }
 
       function paintStars() {
         fStars.querySelectorAll("button").forEach((b) => {
@@ -2155,8 +2362,7 @@
         editFrom = it ? { category: it.category, title: it.title, creator: it.creator } : null;
         form.reset();
         const c = it?.category || cat || (filter !== "all" ? filter : "book");
-        form.elements.cat.value = c;
-        tint(c);
+        pickShelf(c);
         fTitle.value = it?.title ?? "";
         fCreator.value = it?.creator ?? "";
         fNote.value = it?.note ?? "";
@@ -2214,7 +2420,7 @@
         else {
           item = { id, added: Date.now(), ...data };
           vault.push(item);
-          count(`added-${data.category}`, true); // only the shelf, never the title
+          count(`added-${CATS[data.category]?.own ? "own" : data.category}`, true); // only the shelf, never the title, and never what you called your own
         }
         if (photoKept) {
           item.photo = true;
@@ -2224,7 +2430,9 @@
           item.photoV = 0;
           dropPhoto(id);
         }
-        const auto = AUTO_PHOTOS && !editing && !item.photo; // new item, no photo chosen: find one automatically
+        if (guest?.key === data.category) keepShelf(guest.key, guest); // a friend's shelf is yours once something hangs there
+        guest = null;
+        const auto = findsArt(data.category) && !editing && !item.photo; // new item, no photo chosen: find one automatically
         if (auto) fetching.add(id); // the card shows a shimmer meanwhile
         save();
         if (photoKept) announce(id);
@@ -2422,6 +2630,10 @@
         if (tempURL) URL.revokeObjectURL(tempURL);
         tempURL = "";
         dropTile.classList.remove("over");
+        if (guest) { // closed without saving: the friend's shelf goes again
+          guest = null;
+          render(false);
+        }
       });
       // Drop a photo on a card to change its photo, on a room's empty frame to start a new one there, anywhere else to
       // start a new interest with it
@@ -2435,7 +2647,7 @@
         if (!e.dataTransfer?.files.length) return;
         e.preventDefault();
         dropTile.classList.remove("over");
-        if (shareDlg.open || curDlg.open) return;
+        if (shareDlg.open || curDlg.open || shelfDlg.open) return;
         const f = [...e.dataTransfer.files].find((f) => f.type.startsWith("image/"));
         if (!f) return toast("Only photos fit in the vault.", null, "o");
         const card = !dlg.open && e.target.closest?.(".card");
@@ -2446,7 +2658,7 @@
 
       // ---------- Auto photo: one search per press (never per keystroke), cached per title ----------
       // [search filter, result kind to keep]. Apple's movie filter returns nothing right now, so films search everything and keep "feature-movie"
-      const ITUNES = { music: ["media=music&entity=album"], movie: ["media=all", "feature-movie"], series: ["media=tvShow&entity=tvSeason"], book: ["media=ebook&entity=ebook"] };
+      const ITUNES = { music: ["media=music&entity=album"], movie: ["media=all", "feature-movie"], series: ["media=tvShow&entity=tvSeason"], book: ["media=ebook&entity=ebook"], podcast: ["media=podcast&entity=podcast"] };
       const country = (navigator.language.split("-")[1] || "us").toLowerCase();
       // Searches are fuzzy, and a local store may not carry the title at all (Apple's India store answers
       // "Interstellar" with another film), so a result only counts when its name matches what was typed:
@@ -2465,9 +2677,12 @@
       const photoQueries = new Map(); // "category|title|creator" -> Promise<Blob | null>
       const fetching = new Set(); // item ids waiting for a photo
       const AUTO_PHOTOS = true; // the shared copy sets this to false: its host blocks calls to outside services
-      if (!AUTO_PHOTOS) $("#drop small").remove();
+      // Where a shelf's covers come from. A shelf of your own has a source only when one is likely to know it.
+      const artSource = (k) => (CATS[k]?.own ? CATS[k].art : k);
+      const findsArt = (k) => AUTO_PHOTOS && !!artSource(k);
 
-      async function fetchArt({ category: cat, title, creator }) {
+      async function fetchArt({ category, title, creator }) {
+        const cat = artSource(category);
         const signal = AbortSignal.timeout(9000);
         const get = (u, as = "json") => fetch(u, { signal }).then((r) => (r.ok ? r[as]() : Promise.reject(new Error(r.status))));
         const enc = encodeURIComponent;
@@ -2598,6 +2813,16 @@
           setTimeout(() => card.isConnected && !card.classList.contains("flipped") && flip(card), reduce ? 0 : 900);
         }, reduce ? 0 : 350);
       }
+      // The shelf that already goes by this name, if there is one: "movie" is the Movies shelf
+      const shelfNamed = (label, except = "") =>
+        Object.keys(CATS).find((k) => k !== except && [CATS[k].label, CATS[k].one].some((s) => (foldText(s) || s) === (foldText(label) || label))) || "";
+      // Two devices that each open the same shelf get the same key, so it becomes one shelf when they sync
+      function shelfKey(label) {
+        const base = `my-${[...foldText(label)].slice(0, 30).join("") || Date.now().toString(36)}`;
+        let k = base;
+        for (let n = 2; CATS[k]; n++) k = `${base}-${n}`; // taken by a shelf that has been renamed since
+        return k;
+      }
       fTitle.addEventListener("input", checkDupe);
       fCreator.addEventListener("input", checkDupe);
       $("#picks").addEventListener("change", checkDupe);
@@ -2618,6 +2843,8 @@
         }
         const add = e.target.closest("[data-add]");
         if (add) return openDialog(null, add.dataset.add);
+        const shelf = e.target.closest("[data-shelf]");
+        if (shelf) return openShelf(shelf.dataset.shelf);
         const card = e.target.closest(".card");
         if (!card) return;
         const id = Number(card.dataset.id);
@@ -2641,9 +2868,16 @@
       });
 
       filtersEl.addEventListener("click", (e) => {
+        if (e.target.closest("[data-shelf]")) return openShelf();
         const b = e.target.closest("[data-f]");
         if (b) setFilter(b.dataset.f);
       });
+      // With many shelves the dock scrolls sideways, and a mouse wheel only goes up and down
+      filtersEl.addEventListener("wheel", (e) => {
+        if (e.deltaX || e.ctrlKey || filtersEl.scrollWidth <= filtersEl.clientWidth) return;
+        e.preventDefault();
+        filtersEl.scrollLeft += e.deltaY * (e.deltaMode ? 20 : 1); // Firefox counts in lines
+      }, { passive: false });
       filtersEl.addEventListener("scroll", fadeFilters, { passive: true });
       addEventListener("resize", fadeFilters);
 
@@ -2662,7 +2896,7 @@
       });
 
       document.addEventListener("keydown", (e) => {
-        if (dlg.open || shareDlg.open || rasaDlg.open || curDlg.open || tour.open || lcDlg.open || caseDlg.open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
+        if (dlg.open || shelfDlg.open || shareDlg.open || rasaDlg.open || curDlg.open || tour.open || lcDlg.open || caseDlg.open || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
         const k = e.key.toLowerCase();
         if (k === "/") {
           e.preventDefault();
@@ -2694,6 +2928,148 @@
       sign.addEventListener("animationend", () => sign.classList.remove("swing"));
       addBtn.addEventListener("click", () => openDialog());
       surpriseBtn.addEventListener("click", surprise);
+
+      // ---------- The shelf form: open a shelf of your own, change it or remove it ----------
+      const shelfDlg = $("#shelfDlg"), sName = $("#sName"), sIcons = $("#sIcons"), sColors = $("#sColors"), sIdeas = $("#sIdeas"), sSay = $("#sSay");
+      let shelfId = "", shelf = { icon: "", color: "" }, shelfPicked = false; // shelfPicked: an icon or colour was chosen by hand
+      sIcons.innerHTML =
+        OWN_ICONS.map((i) => `<button type="button" data-icon="${i}" aria-label="Icon ${i}">${i}</button>`).join("") +
+        '<input id="sIcon" placeholder="✎" maxlength="16" autocomplete="off" aria-label="Type your own emoji" />';
+      sColors.innerHTML = OWN_COLORS.map((c, i) => `<button type="button" data-color="${c}" style="--s:${c}" aria-label="Colour ${i + 1}"></button>`).join("");
+      const sIcon = $("#sIcon");
+
+      // k: the shelf to edit, or none for a new one
+      function openShelf(k = "") {
+        if (pull()) render(false);
+        const c = CATS[k]?.own ? CATS[k] : null;
+        shelfId = c ? k : "";
+        shelfPicked = !!c;
+        shelf = { icon: c?.icon || "⭐", color: c?.color || OWN_COLORS.find((x) => !Object.values(CATS).some((s) => s.color === x)) || OWN_COLORS[0] };
+        sName.value = c?.label || "";
+        const ideas = OWN_IDEAS.filter((i) => !shelfNamed(i.label));
+        $("#sIdeasBox").hidden = !!c || !ideas.length;
+        sIdeas.innerHTML = ideas.map((i) => `<button type="button" data-idea="${i.label}">${i.icon} ${i.label}</button>`).join("");
+        $("#shelfTitle").textContent = c ? "Edit shelf" : "Your own shelf";
+        $("#sSave").textContent = c ? "Save changes" : "Open the room ✦";
+        // A removed shelf's cards are never deleted: they move to the shelf picked here
+        const n = c ? vault.filter((x) => x.category === k).length : 0;
+        $("#sRemove").hidden = !c;
+        $("#sMove").hidden = !n;
+        $("#sMoveTxt").textContent = `If you remove it, its ${n === 1 ? "card moves" : `${n} cards move`} to`;
+        $("#sTo").innerHTML = Object.entries(CATS).filter(([x]) => x !== k).map(([x, s]) => `<option value="${x}">${esc(s.label)}</option>`).join("");
+        paintShelf();
+        shelfDlg.showModal();
+        shelfDlg.scrollTop = 0;
+        if (c || matchMedia("(hover: hover)").matches) sName.focus({ preventScroll: true }); // a phone's keyboard would hide the ideas
+      }
+      function paintShelf() {
+        const label = tidyLabel(sName.value), f = shelfFacts({ label: label || "Your shelf", ...shelf });
+        shelfDlg.style.setProperty("--c", shelf.color);
+        $("#sSee").innerHTML = `<span class="room-tile"><span>${shelfIcon(shelf.icon)}</span></span><span class="room-title"><span class="room-kind">${esc(f.label)}</span><span class="room-name">${label ? esc(f.room) : "A room of your own"}</span></span>`;
+        sIcons.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.icon === shelf.icon));
+        const typed = !OWN_ICONS.includes(shelf.icon);
+        sIcon.value = typed ? shelf.icon : "";
+        sIcon.classList.toggle("on", typed);
+        sColors.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.color === shelf.color));
+        sSay.textContent = "";
+      }
+      sIdeas.addEventListener("click", (e) => {
+        const idea = ideaFor(e.target.closest("[data-idea]")?.dataset.idea || "");
+        if (!idea) return;
+        sName.value = idea.label;
+        shelf = { icon: idea.icon, color: idea.color };
+        shelfPicked = false;
+        paintShelf();
+      });
+      // Typing a well-known interest brings its icon and colour along, unless you've picked your own
+      sName.addEventListener("input", () => {
+        const idea = !shelfPicked && ideaFor(tidyLabel(sName.value));
+        if (idea) shelf = { icon: idea.icon, color: idea.color };
+        paintShelf();
+      });
+      sIcons.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-icon]");
+        if (!b) return;
+        shelf.icon = b.dataset.icon;
+        shelfPicked = true;
+        paintShelf();
+      });
+      sIcon.addEventListener("input", (e) => {
+        if (e.isComposing) return;
+        shelf.icon = graphemes(sIcon.value.trim()).at(-1) || "⭐"; // the latest one typed takes the box
+        shelfPicked = true;
+        paintShelf();
+      });
+      sColors.addEventListener("click", (e) => {
+        const b = e.target.closest("[data-color]");
+        if (!b) return;
+        shelf.color = b.dataset.color;
+        shelfPicked = true;
+        paintShelf();
+      });
+
+      $("#shelfForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (pull()) render(false);
+        const label = tidyLabel(sName.value), twin = shelfNamed(label, shelfId), editing = shelfId;
+        if (twin) {
+          sSay.textContent = `You already have a ${CATS[twin].label} shelf.`;
+          sName.animate([{ translate: "-6px 0" }, { translate: "6px 0" }, { translate: "0 0" }], { duration: 300 });
+          return sName.focus();
+        }
+        const k = editing || shelfKey(label);
+        // A shelf opened again after it was removed goes to the end, like any new one
+        keepShelf(k, { label, ...shelf, ...(editing ? {} : { added: Date.now() }) });
+        shelfDlg.close();
+        if (editing) {
+          render(false);
+          return toast("Changes saved ✦");
+        }
+        count("shelf-added", true); // only that one was opened, never its name
+        if (dlg.open) { // opened from the card form: back to it, with the new shelf picked
+          render(false);
+          pickShelf(k);
+          checkDupe();
+          fTitle.focus();
+        } else {
+          q.value = "";
+          setFilter(k, true);
+          const add = grid.querySelector(".empty [data-add]");
+          add?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+          add?.focus({ preventScroll: true });
+        }
+        toast(`${CATS[k].room} is open ✦`);
+      });
+
+      $("#sGone").addEventListener("click", () => {
+        const k = shelfId, c = CATS[k], { label, icon, color } = c;
+        pull();
+        const to = CATS[$("#sTo").value] ? $("#sTo").value : "book";
+        const ids = vault.filter((x) => x.category === k).map((x) => x.id);
+        const move = (from, into) => {
+          const cards = vault.filter((x) => ids.includes(x.id) && x.category === from);
+          cards.forEach((x) => (x.category = into));
+          if (cards.length) save();
+        };
+        move(k, to);
+        keepShelf(k, { label, icon, color, gone: true });
+        shelfDlg.close();
+        if (filter === k) setFilter(ids.length ? to : "all", true);
+        else render(false);
+        toast(`${c.room} is closed.${ids.length ? ` ${ids.length === 1 ? "Its card is" : `Its ${ids.length} cards are`} in ${inRoom(to)} now.` : ""}`, () => {
+          pull();
+          keepShelf(k, { label, icon, color });
+          move(to, k);
+          render(false);
+          toast("Phew! It's open again ✦");
+        }, "sad");
+      });
+
+      $("#picks").addEventListener("click", (e) => e.target.closest("#pickNew") && openShelf());
+      $("#shelfClose").addEventListener("click", () => shelfDlg.close());
+      let shelfDown = false; // close on a backdrop click, as the other dialogs do
+      shelfDlg.addEventListener("pointerdown", (e) => (shelfDown = e.target === shelfDlg));
+      shelfDlg.addEventListener("click", (e) => shelfDown && e.target === shelfDlg && shelfDlg.close());
 
       // ---------- Visit counts, for the site owner's GoatCounter dashboard ----------
       // Plain numbers only: visits, new curators, saved items, shared shelves and feedback. No cookies, and never a
@@ -2845,9 +3221,10 @@
         render(false);
         if (dlg.open) checkDupe();
         cloud?.soon(); // when synced, what the other tab changed goes up too
+        cloud?.shelves();
       }
       addEventListener("storage", (e) => {
-        if (e.key === KEY || e.key === null) catchUp();
+        if (e.key === KEY || e.key === OWN_KEY || e.key === null) catchUp();
         if (e.key === CUR_KEY && e.newValue) {
           curator = loadCurator();
           paintCurator();
@@ -2873,6 +3250,7 @@
       const syncReady = !!SYNC.apiKey;
       const syncEl = $("#sync"), syncBtn = $("#syncBtn"), syncNote = $("#syncNote"), syncHead = $("#syncHead"), syncLink = $("#syncLink");
       let fb = null, fbLoading = null, me = null, remote = null, fresh = false, stops = [], soonTimer = 0; // fresh: remote came from the server
+      let ownRemote = null; // the cloud's copy of your own shelves, once it has arrived
       const sending = new Map(); // what's on its way up, so it isn't sent twice
       const photosDown = new Set(); // photos on their way down
 
@@ -2899,6 +3277,7 @@
             soonTimer = setTimeout(reconcile, 300);
           },
           curator: sendCurator,
+          shelves: sendOwn,
         };
         stops = [
           // A device that opens Rasa offline first sees only what it has cached, which can be nothing at all. It waits
@@ -2909,6 +3288,7 @@
             reconcile();
           }, syncFailed),
           fb.onSnapshot(ref(), { includeMetadataChanges: true }, (s) => s.metadata.fromCache || takeCurator(s.exists() ? s.data() : null), syncFailed),
+          fb.onSnapshot(ref("own", "shelves"), { includeMetadataChanges: true }, (s) => s.metadata.fromCache || takeOwn(s.exists() ? s.data() : null), syncFailed),
         ];
         paintSync();
         paintCurator();
@@ -2917,7 +3297,7 @@
         stops.forEach((stop) => stop());
         stops = [];
         clearTimeout(soonTimer);
-        me = remote = cloud = null;
+        me = remote = cloud = ownRemote = null;
         fresh = false;
         sending.clear();
         paintSync();
@@ -3087,6 +3467,30 @@
         fb.setDoc(ref(), { curator: { name, user, at: at || 1 } }).catch(() => {});
       }
 
+      // Your own shelves live in one document, apart from the curator card so an older open tab can't overwrite them.
+      // Shelf by shelf, the newest change wins, and a removed one stays as a note, as with cards.
+      function takeOwn(d) {
+        ownRemote = d?.list && typeof d.list === "object" ? d.list : {};
+        pullOwn();
+        let changed = false;
+        for (const [k, s] of Object.entries(ownRemote)) {
+          if (!isOwn(k) || !(Number(s?.updated) > (own[k]?.updated || 0))) continue;
+          own[k] = cleanShelf(s, k);
+          changed = true;
+        }
+        if (changed) {
+          saveOwn(true);
+          render(false);
+          if (dlg.open) checkDupe();
+        }
+        sendOwn();
+      }
+      function sendOwn() {
+        if (!me || !ownRemote) return; // the cloud's copy comes first; what's newer here goes up after it
+        const list = Object.fromEntries(Object.entries(own).filter(([k, s]) => s.updated > (Number(ownRemote[k]?.updated) || 0)));
+        if (Object.keys(list).length) fb.setDoc(ref("own", "shelves"), { list }, { merge: true }).catch(() => {});
+      }
+
       // Google doesn't let anyone sign in inside an app's own browser (LinkedIn, Instagram, Facebook and so on)
       const inApp = (() => {
         const ua = navigator.userAgent;
@@ -3177,7 +3581,7 @@
       const SHARE_NOTE = "Sized for Stories. It's made on your device and only leaves when you share it.";
       let shareFile = null, shareText = "", shareRun = 0;
 
-      const shelfName = (f) => (CATS[f] ? CATS[f].label[0] + CATS[f].label.slice(1).toLowerCase() : "Everything");
+      const shelfName = (f) => (!CATS[f] ? "Everything" : CATS[f].own ? CATS[f].label : CATS[f].label[0] + CATS[f].label.slice(1).toLowerCase());
       const svgURL = (markup) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(markup);
       const loadImg = (src) =>
         new Promise((res) => {
@@ -3417,7 +3821,9 @@
         ctx.restore();
 
         // The shelf's badge, and a strip of tape holding the card up
-        const label = c.one.toUpperCase(), icon = icons[cat], fs = 13 * k, ph = 34 * k;
+        const icon = icons[cat], fs = 13 * k, ph = 34 * k;
+        setText(ctx, 700, fs, 0.1);
+        const label = wrapLines(ctx, c.one.toUpperCase().replaceAll(" ", "\u00a0"), iw - 80 * k, 1)[0]; // on one line, as on the page
         const tw = textWidth(ctx, label, 700, fs, 0.1), pw = (icon ? 52 : 28) * k + tw, px = line + 10 * k, py = line + (barH - 3 * k - ph) / 2;
         slab(ctx, px, py, pw, ph, ph / 2, { line: 2 * k, shadow: 2 * k });
         if (icon) ctx.drawImage(icon, px + 7 * k, py + 5 * k, 24 * k, 24 * k);
@@ -3636,7 +4042,7 @@
           const { blob, items } = await shelfPicture(list, f);
           return {
             blob,
-            name: `rasa-${f === "all" ? "shelf" : f}.png`,
+            name: `rasa-${f === "all" ? "shelf" : f.replace(/^my-/, "")}.png`,
             text: `${shelfName(f)} that moved me, curated by @${curator.user}. Make your own pocket museum: ${SITE_URL}`,
             alt: `Your shelf as a picture: ${items.map((x) => x.title).join(", ")}`,
           };
@@ -3758,7 +4164,7 @@
         ctx.fillText("Museum", 830, 178);
 
         // The pitch: "<Title> is", a crossed-out "just a song", and the verdict on a lime highlight
-        const just = HYPE_JUST[x.category], verdict = hypeVerdict(x), says = HYPE_SAYS[x.category];
+        const just = HYPE_JUST[x.category] || CATS[x.category].just, verdict = hypeVerdict(x), says = HYPE_SAYS[x.category] || CATS[x.category].says;
         const head = fitHype(ctx, `${x.title} is`, W, 460, [200, 180, 160, 144, 128, 112, 100, 88, 78, 70]);
         const verd = fitHype(ctx, verdict, W - 70, 210, [210, 190, 170, 150, 132, 116, 100, 88]);
         const headH = head.lines.length * head.px * 0.98, justH = 150, verdH = verd.px * 0.98 + 48;
@@ -3770,6 +4176,7 @@
         y += headH + 34;
 
         ctx.font = HYPE_FONT(116);
+        ctx.font = HYPE_FONT(Math.min(116, (116 * (W - 54)) / ctx.measureText(just).width));
         const jw = ctx.measureText(just).width + 70;
         tornBlock(ctx, L - 16, y, jw, justH, H.lime);
         ctx.fillStyle = H.sage;
@@ -3820,7 +4227,7 @@
         }
         setText(ctx, 700, 38, 0.1);
         ctx.fillStyle = H.lime;
-        ctx.fillText(x.rating ? "★".repeat(x.rating) + "☆".repeat(5 - x.rating) : CATS[x.category].room, tx, cy + 150);
+        ctx.fillText(x.rating ? "★".repeat(x.rating) + "☆".repeat(5 - x.rating) : wrapLines(ctx, CATS[x.category].room, tw, 1)[0], tx, cy + 150);
         ctx.fillStyle = H.bar;
         roundPath(ctx, cx, cy + ch - 74, cw, 74, [0, 0, r, r]);
         ctx.fill();
@@ -3855,7 +4262,7 @@
         pull();
         const x = vault.find((v) => v.id === id);
         if (!x) return render(false); // removed in another tab
-        const just = HYPE_JUST[x.category], verdict = hypeVerdict(x);
+        const just = HYPE_JUST[x.category] || CATS[x.category].just, verdict = hypeVerdict(x);
         const slug = x.title.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 40) || "card";
         presentPicture("hype", HYPE.lime, async () => {
           let blob;
@@ -3885,14 +4292,13 @@
       const LC_TEXT = "I left you a card 🎩 Every letter is true. Only the order is a lie. Can you beat Holmes's 11 minutes?";
       const LC_WATSON = ["Watson points at a letter.", "“This one, Holmes,” says Watson, for once.", "Watson clears his throat and taps a letter.", "Watson has been reading over your shoulder."];
       const LC_HAT = `<svg class="lc-hat" viewBox="0 0 64 40" aria-hidden="true"><path d="M19 31 21 5Q32 1 43 5L45 31Z" fill="#1d1a16"/><path d="M20 22h24v5H20z" fill="#8a2f1d"/><ellipse cx="32" cy="32" rx="28" ry="5" fill="#1d1a16"/></svg>`;
-      const segmenter = typeof Intl.Segmenter === "function" ? new Intl.Segmenter(undefined, { granularity: "grapheme" }) : null;
-      const graphemes = (s) => (segmenter ? [...segmenter.segment(s)].map((g) => g.segment) : [...s]);
       const isLetter = (g) => /[\p{L}\p{N}]/u.test(g);
       const fold = (g) => g.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase(); // É and e are the same tile
       const upper = (g) => g.toLocaleUpperCase();
       const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
       const initials = (s) => s.split(/\s+/).map((w) => graphemes(w).find(isLetter)).filter(Boolean).slice(0, 3).map((g) => `${upper(g)}.`).join(" ");
       const sizeClass = (n) => (n > 24 ? " tiny" : n > 14 ? " small" : "");
+      const lcKind = (o) => LC_KIND[o.category] || (o.shelf ? shelfFacts(o.shelf) : CATS[o.category]).kind;
       const lcWho = (o) => o.name || (o.from ? `@${o.from}` : "A friend");
       const lcSay = (msg) => {
         const el = lcBody.querySelector(".lc-say");
@@ -3903,6 +4309,8 @@
 
       function packCard(x) {
         const o = { t: x.title, c: x.creator, k: x.category, r: x.rasa, a: x.after, s: x.rating, u: curator.user, n: curator.name };
+        const c = CATS[x.category];
+        if (c.own) Object.assign(o, { l: c.label, i: c.icon, h: c.color }); // your friend doesn't have this shelf, so it comes along
         let bin = "";
         new TextEncoder().encode(JSON.stringify(o)).forEach((b, i) => (bin += String.fromCharCode(b ^ LC_MIX[i % LC_MIX.length])));
         return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -3912,11 +4320,13 @@
           const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/"));
           const o = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch, i) => ch.charCodeAt(0) ^ LC_MIX[i % LC_MIX.length])));
           const title = String(o?.t ?? "").trim().slice(0, 120);
-          if (!Object.hasOwn(CATS, o?.k) || !graphemes(title).some(isLetter)) return null;
+          const shelf = isOwn(o?.k) ? cleanShelf({ label: o.l, icon: o.i, color: o.h }, o.k) : null;
+          if (!(shelf || Object.hasOwn(LC_KIND, o?.k)) || !graphemes(title).some(isLetter)) return null;
           const rasa = Object.hasOwn(RASAS, o.r) ? o.r : "";
           return {
             title,
             category: o.k,
+            shelf,
             creator: String(o.c ?? "").trim().slice(0, 80),
             rasa,
             after: rasa && o.a !== rasa && Object.hasOwn(RASAS, o.a) ? o.a : "",
@@ -3945,7 +4355,7 @@
       // The card itself: who left it, a clue from the shelf, the rasa and the creator's initials, the stars, then inner
       function lcCardHTML(o, inner) {
         const r = RASAS[o.rasa];
-        const clue = `${LC_KIND[o.category]}${r ? ` that left me with ${r.sym} ${r.en}` : ""}${o.creator ? `, by ${initials(o.creator)}` : ""}`;
+        const clue = `${lcKind(o)}${r ? ` that left me with ${r.sym} ${r.en}` : ""}${o.creator ? `, by ${initials(o.creator)}` : ""}`;
         return `
           <div class="lc-card">
             ${LC_HAT}
@@ -3982,7 +4392,7 @@
             .map(
               (x) => `<li data-q="${esc(fold(`${x.title} ${x.creator}`))}"><button class="lc-row" type="button" data-pick="${x.id}" style="--c:${CATS[x.category].color}">
                 <span class="ico">${ICONS[x.category]}</span>
-                <span class="txt"><b>${esc(x.title)}</b><small>${CATS[x.category].one}${x.creator ? ` · by ${esc(x.creator)}` : ""}</small></span>
+                <span class="txt"><b>${esc(x.title)}</b><small>${esc(CATS[x.category].one)}${x.creator ? ` · by ${esc(x.creator)}` : ""}</small></span>
                 <span class="go" aria-hidden="true">🎩</span>
               </button></li>`
             )
@@ -4199,7 +4609,7 @@
             <p class="lc-from">It was</p>
             <h3 class="lc-answer">${esc(o.title)}</h3>
             ${o.creator ? `<p class="lc-clue">by ${esc(o.creator)}</p>` : ""}
-            <p class="lc-clue">${esc(LC_KIND[o.category])}${r ? ` that left ${esc(lcWho(o))} with ${r.sym} ${r.en}` : ""}</p>
+            <p class="lc-clue">${esc(lcKind(o))}${r ? ` that left ${esc(lcWho(o))} with ${r.sym} ${r.en}` : ""}</p>
             ${o.rating ? `<p class="lc-stars"><span aria-hidden="true">${"★".repeat(o.rating)}${"☆".repeat(5 - o.rating)}</span><span class="sr">${o.rating} of 5 stars</span></p>` : ""}
             <p class="lc-stamp">${verdict}</p>
           </div>
@@ -4223,7 +4633,16 @@
         const o = lc?.o;
         lcDlg.close();
         if (!o) return;
-        openDialog(null, o.category);
+        let k = o.category;
+        if (o.shelf) {
+          // From a shelf of your friend's own: yours by that name if you have one, or theirs, kept once you save
+          k = shelfNamed(o.shelf.label);
+          if (!k) {
+            guest = { ...o.shelf, key: (k = shelfKey(o.shelf.label)), added: Date.now() };
+            render(false);
+          }
+        }
+        openDialog(null, k);
         fTitle.value = o.title;
         fCreator.value = o.creator;
         checkDupe();
@@ -4323,7 +4742,7 @@
           ? list
               .map(
                 (x) => `<li class="rasa-item" data-id="${x.id}" style="--c:${CATS[x.category].color}">
-                  <p class="rasa-name"><span class="rasa-cat">${CATS[x.category].one}</span><b>${esc(x.title)}</b>${x.creator ? `<small>by ${esc(x.creator)}</small>` : ""}</p>
+                  <p class="rasa-name"><span class="rasa-cat">${esc(CATS[x.category].one)}</span><b>${esc(x.title)}</b>${x.creator ? `<small>by ${esc(x.creator)}</small>` : ""}</p>
                   <div class="rasa-row" role="group" aria-label="What ${esc(x.title)} left you with">${rasaChips(x.rasa)}</div>
                   <p class="rasa-say">${x.rasa ? feltSays(x) : "Not tagged yet"}</p>
                 </li>`
@@ -4688,7 +5107,7 @@
           icon: `<path fill="#90A8FF" d="M9 8h22a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H19l-7 6v-6H9a4 4 0 0 1-4-4V12a4 4 0 0 1 4-4Z"/><path stroke-width="4" d="M14 18h.01M20 18h.01M26 18h.01"/>` },
         { key: "app", label: "Make a phone app", hint: "Rasa on my home screen", c: "#B185DB", yay: "Rasu in your pocket? Noted ✦",
           icon: `<rect fill="#B185DB" x="11" y="4" width="18" height="32" rx="4"/><path d="M17 31h6"/><path fill="#fff" stroke-width="2" d="M20 23s-4.5-2.8-4.5-5.8a2.25 2.25 0 0 1 4.5-.6 2.25 2.25 0 0 1 4.5.6c0 3-4.5 5.8-4.5 5.8Z"/>` },
-        { key: "shelves", label: "Add more shelves", hint: "Podcasts, games, anime…", c: "#FF5C00", yay: "Ooh, a bigger museum!",
+        { key: "shelves", label: "Add more shelves", hint: "Podcasts, games, anime…", c: "#FF5C00", yay: "You can open your own now! Tap + Shelf ✦",
           icon: `<path fill="#FF5C00" d="M7 10h7v22H7z"/><path fill="#fff" d="M14 14h6v18h-6z"/><path d="M4 32h32"/><circle fill="#FFC900" cx="29" cy="17" r="7"/><path stroke-width="2.5" d="M29 14v6M26 17h6"/>` },
       ];
       // The knob's face: asleep while off, eyes open and blushing while on
@@ -4833,7 +5252,7 @@
         { intro: true, title: "Welcome to Rasa", text: "Your pocket museum for the songs, books, series and movies you love. Want a quick tour? It takes 30 seconds." },
         { at: () => addBtn, title: "Add what you love", text: "Tap Add new. Pick a shelf, type the name and save. Rasa finds the cover for you." },
         { at: () => grid.querySelector(".card"), title: "Flip a card", text: "Tap any card to turn it over. Give it stars and write why it matters to you." },
-        { at: () => filtersEl, title: "Pick a shelf", text: "Show only your music, books, series or movies. Tap All to see everything again." },
+        { at: () => filtersEl, title: "Pick a shelf", text: "Show only your music, books, series or movies. Into games or podcasts too? + Shelf adds a shelf of your own." },
         { at: () => [$(".search"), surpriseBtn], title: "Find it fast", text: "Search your cards, or tap Surprise me when you can't choose." },
         { at: () => shareBtn, title: "Share your shelf", text: "Turn your favourite cards into a picture for your Stories." },
         { at: () => rasaBtn, title: "Find your rasa", text: "Tap what each card left you with, from the nine feelings of Indian art. Rasa reads yours and makes it a picture." },
@@ -4848,7 +5267,7 @@
 
       function startTour() {
         if (tour.open) return;
-        [dlg, curDlg, shareDlg, caseDlg].forEach((d) => d.open && d.close());
+        [shelfDlg, dlg, curDlg, shareDlg, caseDlg].forEach((d) => d.open && d.close());
         tourSteps = TOUR.filter((s) => !s.at || tourEls(s).length); // with no cards yet, there's no card to flip
         tourAt = 0;
         tour.showModal();
@@ -4954,7 +5373,7 @@
       let tourSeen = true; // if this browser can't remember, the tour doesn't open by itself on every visit
       try { tourSeen = !!localStorage.getItem(TOUR_KEY); } catch {}
       if (newHere && !tourSeen && !location.hash) {
-        document.fonts.ready.then(() => setTimeout(() => [dlg, curDlg, shareDlg, caseDlg].some((d) => d.open) || startTour(), 600));
+        document.fonts.ready.then(() => setTimeout(() => [dlg, shelfDlg, curDlg, shareDlg, caseDlg].some((d) => d.open) || startTour(), 600));
       }
 
       // ---------- A postcard from your museum ----------
@@ -4998,7 +5417,7 @@
       let postDue = postThisVisit();
 
       // Rasu waits for a quiet moment: the page in view, and no form, tour or other window open
-      const postQuiet = () => document.visibilityState === "visible" && ![dlg, curDlg, shareDlg, rasaDlg, tour, postDlg, lcDlg, caseDlg].some((d) => d.open);
+      const postQuiet = () => document.visibilityState === "visible" && ![dlg, shelfDlg, curDlg, shareDlg, rasaDlg, tour, postDlg, lcDlg, caseDlg].some((d) => d.open);
       function postSoon(ms) {
         if (!postDue) return;
         clearTimeout(postTimer);

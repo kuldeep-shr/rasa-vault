@@ -9,6 +9,7 @@ A pocket museum for the music, books, web series and movies that moved you. Rasa
 ## Features
 
 - **Four shelves, four rooms.** Music, Books, Web Series and Movies, each with its own colour. Each shelf's cards hang together in a room of their own: the Listening Room, the Reading Room, the Binge Lounge and the Screening Room, in the dock's order, newest first. A new card joins the others of its kind, and Rasu says which room it went to. A room's sign shows how many pieces it holds, their average rating and what the room feels like: the rasa most of its cards share. Every room ends with an empty frame, reserved for the next one. Tap it, or drop a photo on it, to add straight to that room. Under **All**, shelves with nothing on them yet wait under **Opening soon**.
+- **Shelves of your own.** Into games, podcasts or sneakers too? **+ Shelf** on the dock, **+ Your own** in the card form or **A room of your own** under **Opening soon** opens a new shelf. Give it a name, an icon (any emoji) and a colour, or start from an idea: Games, Podcasts, Anime, Art, Places, Food, Comics or Poems, each with a room name of its own, like the Arcade or the Sound Booth. It gets a place on the dock and a room, and works everywhere the built-in four do: search, shared pictures, Hype it, Leave a card, My rasa and sync. **Edit ✎** on its room's sign renames it, changes its look or removes it. Removing a shelf never deletes a card: its cards move to the shelf you pick, and Undo puts everything back.
 - **Flip cards.** The back of a card holds your note and a five-star rating you can tap.
 - **Covers that keep their shape.** Album sleeves get a vinyl record, posters sit on a film strip, and books get a spine and pages. Nothing is cropped.
 - **One card per thing.** Start typing something that's already on your shelf and Rasa points to the card you have. Saving opens that card instead of making a second one. Titles match whatever the case, accents or punctuation, with or without a leading "The", "A" or "An". The same title by a different creator is a different thing, so two songs called "Hurt" can both stay.
@@ -17,7 +18,7 @@ A pocket museum for the music, books, web series and movies that moved you. Rasa
 - **Rasu.** A small pet on the dock that follows your cursor, reacts to what you do and naps when you go quiet.
 - **Share my shelf.** Turns the shelf you're looking at into a picture sized for Stories, with your six highest-rated cards and their covers, ready to share or save. It's drawn on your device.
 - **Hype it.** Turn any card into a poster for Stories, styled like a streaming ad. Instead of a crossed-out price, it crosses out "just a song" (or book, show or movie) and highlights what it really is to you: its rasa, like *pure wonder*, or a verdict from its stars, like *an obsession*. Find it on the back of every card. It's drawn on your device.
-- **Leave a card.** In the *Holmes & Lupin* serial, the gentleman thief signs his calling card *Paul Sernine*: every letter of *Arsène Lupin*, in the wrong order. **Leave a card 🎩** does the same with a piece's title: press it in the top bar and pick a piece, or press it on the back of any card. It makes an engraved calling card, with the letters scrambled and a few clues: the shelf, the rasa it left you with, the creator's initials and your stars. Send it as a link. Whoever opens it puts the letters back in order, by tapping tiles, typing them or typing the whole title, against a clock: Holmes needed 11 minutes, and Lupin bet on 12. **Ask Watson** puts one letter in place. Solving it stamps the card *Faster than Holmes*, *Lupin loses his bet* or *Lupin wins his bet*. Then they can hang the piece in their own museum or leave a card back. The link never carries your note. The riddle sits after the `#`, so it never reaches a server or the visit counter.
+- **Leave a card.** In the *Holmes & Lupin* serial, the gentleman thief signs his calling card *Paul Sernine*: every letter of *Arsène Lupin*, in the wrong order. **Leave a card 🎩** does the same with a piece's title: press it in the top bar and pick a piece, or press it on the back of any card. It makes an engraved calling card, with the letters scrambled and a few clues: the shelf, the rasa it left you with, the creator's initials and your stars. Send it as a link. Whoever opens it puts the letters back in order, by tapping tiles, typing them or typing the whole title, against a clock: Holmes needed 11 minutes, and Lupin bet on 12. **Ask Watson** puts one letter in place. Solving it stamps the card *Faster than Holmes*, *Lupin loses his bet* or *Lupin wins his bet*. Then they can hang the piece in their own museum or leave a card back. A piece from a shelf of your own brings that shelf's name, icon and colour along, so a friend without it can still hang the piece. The link never carries your note. The riddle sits after the `#`, so it never reaches a server or the visit counter.
 - **Case files.** *Holmes & Lupin* is a mystery in chapters, and **Case files 🕵️** in the top bar (or the `C` key) is where it's read. Each chapter is a manila folder pinned to a cork board, tied to the next with red string, with a polaroid of evidence that never gives the answer away. The chapter still to come is an envelope sealed in red wax: knock on it and Lupin answers. Opening a folder lays the chapter out on Watson's paper, with Lupin's cards engraved line by line, so they can be read down as well as across, and a red thread under the title bar that grows as you read. Reaching the end of a case marks it read; **New** on the button means the newest one isn't yet. The open case ends with its questions, a theory you can seal with your own initial in wax (it stays on your device unless you choose **Send my theory 📮**, and the next chapter breaks the seal), a one-time vote on its open question that shows how everyone voted, and a way to ask Rasu's postcard to say when the next case opens. Any case can be sent as a link (`#case-2` opens that case, `#cases` the board) or hung in your museum. A new chapter is one more entry in `CASES` in `index.html`.
 - **What's your rasa?** In Indian art, *rasa* is the feeling a work leaves in you, and there are nine: love, laughter, sorrow, fury, courage, fear, disgust, wonder and peace. Tag each card with the one it left you with, in the card form or all at once under **My rasa ✦**. If a second feeling stayed behind (it made you laugh, then left you tender), the card form also takes an optional **aftertaste**: one more rasa, different from the first, shown under it on the back of the card. Once three cards are tagged, Rasa reads your rasa, the one most of their main rasas share, and draws it as a picture for Stories. The picture has a nine-petal lotus in the Natya Shastra's colours and three of the cards behind your rasa. Searching a rasa's name, like "karuna" or "wonder", finds the cards tagged with it, as their rasa or their aftertaste.
 - **Your curator card.** A name and a username for your museum, under the sign. Rasa makes up a username for you, like `@velvet.vinyl` or `@moonlit.matinee`, and you can change both any time. Your shared pictures are signed with them.
@@ -48,7 +49,7 @@ On a new host, sign-in for sync only works once that domain is added to the Fire
 
 ## Where data is stored
 
-Without signing in, everything stays in the visitor's browser: items, name, username, feedback answers, whether the tour has been seen and the case files read, sealed and voted on in `localStorage`, and photos in IndexedDB. Sealed theories never leave the browser, even with sync on, unless the visitor presses **Send my theory**. That posts the theory, the case number and the visitor's curator name or username to the `theories` collection, which nobody can read from the app. Each visitor has their own vault, and clearing site data clears it.
+Without signing in, everything stays in the visitor's browser: items, their own shelves, name, username, feedback answers, whether the tour has been seen and the case files read, sealed and voted on in `localStorage`, and photos in IndexedDB. Sealed theories never leave the browser, even with sync on, unless the visitor presses **Send my theory**. That posts the theory, the case number and the visitor's curator name or username to the `theories` collection, which nobody can read from the app. Each visitor has their own vault, and clearing site data clears it.
 
 Every tab and window of the same browser shares that vault. A change made in one shows in the others straight away, and each change starts from the latest saved copy, so an older tab never writes over a newer one. Another browser or device has a vault of its own, unless you sync.
 
@@ -67,6 +68,7 @@ Google doesn't allow signing in inside an app's own browser, such as the one Lin
 | Cards | `shelves/{uid}/items/{id}`: shelf, title, creator, rating, note, when it was added and when it last changed |
 | Photos | `shelves/{uid}/photos/{id}`: the JPEG, made smaller when needed to fit Firestore's 1 MB limit |
 | Curator card | `shelves/{uid}`: name and username |
+| Shelves of your own | `shelves/{uid}/own/shelves`: each one's name, icon, colour, when it was added and when it last changed |
 
 How devices agree:
 
@@ -74,6 +76,7 @@ How devices agree:
 - **A device that was offline doesn't overwrite newer changes.** It waits for the cloud's copy before sending anything, then sends only what's newer on that device.
 - **Deleting a card deletes it everywhere.** A deleted card leaves a small note of when it went, so a device that still has the old copy doesn't bring it back. Undo brings it back everywhere.
 - **One card per thing, across devices too.** If two devices each added the same thing before they synced, the two cards become one: the one with a photo, otherwise the older one. It also takes the other's creator, rating and note when it has none, and keeps both notes if they differ.
+- **Shelves of your own follow the same rules.** The newest name, icon and colour win, and removing a shelf removes it everywhere. If two devices each open a shelf with the same name, it becomes one shelf. A card is never left without a room: if a device adds one to a shelf that was removed elsewhere, that shelf comes back.
 - **Example cards** that nobody has touched never override a real change, and an example card removed on any device is removed everywhere.
 
 Only the signed-in account can read or write its shelf, and a postcard's email can be added but never read back. These are the Firestore security rules:
@@ -143,6 +146,7 @@ Rasa counts a few things with [GoatCounter](https://www.goatcounter.com), so the
 | A visit | The page opens. Also records where the visitor came from and their screen size. |
 | `joined` | A browser opens Rasa for the first time. |
 | `added-movie`, `added-book`, `added-music`, `added-series` | Someone saves a new item. Only the shelf is sent. |
+| `added-own`, `shelf-added` | Someone saves a new item on a shelf of their own, and someone opens one. What the shelf is called is never sent. |
 | `shared-shelf`, `saved-shelf` | Someone shares or saves a picture of their shelf. |
 | `shared-hype`, `saved-hype` | Someone shares or saves a card's Hype it poster. Which card it is isn't sent. |
 | `left-card`, `card-opened`, `card-solved` | Someone sends or copies a Leave a card link, someone opens one, and someone solves it. Which card it is isn't sent. |
@@ -155,7 +159,7 @@ Rasa counts a few things with [GoatCounter](https://www.goatcounter.com), so the
 | `postcard-shown`, `postcard-sent` | Rasu's postcard opens, and someone posts it. The email isn't sent. |
 | `feedback-sent`, plus `feedback-love`, `feedback-easy`, `feedback-friend`, `feedback-app`, `feedback-shelves` | Someone presses **Send to Rasu**. One `feedback-sent`, and one count for each switch they turned on. Sending the same answers again from the same browser isn't counted. |
 
-Only these plain numbers are sent. There are no cookies, and a title, note, name, username or email is never sent. Browsers that send Do Not Track or Global Privacy Control aren't counted, except for feedback and votes, which are only sent when someone presses Send or casts a vote.
+Only these plain numbers are sent. There are no cookies, and a title, note, shelf name, name, username or email is never sent. Browsers that send Do Not Track or Global Privacy Control aren't counted, except for feedback and votes, which are only sent when someone presses Send or casts a vote.
 
 To see which platform brings visitors, tag your links, for example `https://kuldeep-shr.github.io/rasa-vault/?ref=instagram`. GoatCounter lists each tag as a campaign.
 
@@ -187,6 +191,10 @@ When you save a new item without a photo, or press **Find photo** on the back of
 | Web Series | TVmaze, then the iTunes Search API |
 | Music, Movies | iTunes Search API |
 | Books | iTunes Search API, then Open Library |
+| Podcasts (a shelf of your own) | iTunes Search API |
+| Anime (a shelf of your own) | TVmaze, then the iTunes Search API |
+
+Other shelves of your own have no lookup, so nothing is sent for them. Their cards get a poster made from the title until you add a photo.
 
 Apple's search starts in your country's store and falls back to the US store. A result is used only when its name matches the title you typed, so a store that doesn't carry a title can't give you another one's cover. If nothing matches, Rasa makes a poster from the title.
 
