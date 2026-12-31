@@ -1248,7 +1248,8 @@
       /* Reading: the chapter on Watson's paper, clipped into the open folder */
       /* A second sheet peeks out from under the first */
       .case-paper {
-        position: relative; padding: clamp(26px, 5vw, 46px) clamp(18px, 5.5vw, 54px) clamp(24px, 4vw, 40px);
+        --side: clamp(18px, 5.5vw, 54px);
+        position: relative; padding: clamp(26px, 5vw, 46px) var(--side) clamp(24px, 4vw, 40px);
         color: #1d1a16; background: #fdf9ef; border: 3px solid var(--ink); border-radius: 3px;
         box-shadow: 9px 9px 0 0 #f3ecd9, 9px 9px 0 3px var(--ink), 13px 13px 0 3px var(--ink);
       }
@@ -1287,6 +1288,9 @@
       .case-card .lc-hat { justify-self: center; margin-bottom: 6px; }
       .case-card p { font-size: 0.95em; font-style: italic; line-height: 1.5; }
       .case-card .case-sign { margin-top: 6px; font-style: normal; font-variant: small-caps; text-align: right; }
+      /* A comic page, pasted in where its scene ends: small enough to see whole, with its space kept while it loads */
+      .case-text > .case-pic { width: min(100%, max(64vh, 460px)); margin: 1.6em auto; }
+      .case-pic img { display: block; width: 100%; height: auto; background: #c6c6c6; border: 3px solid var(--ink); border-radius: 3px; box-shadow: 5px 5px 0 var(--ink); }
 
       /* After the last line: the question, and for the open case a theory to seal and a vote */
       .case-end { display: grid; gap: 16px; margin-top: 34px; padding-top: 26px; border-top: 2px dashed rgba(29, 26, 22, 0.3); }
@@ -1352,6 +1356,9 @@
         .case-foot { margin-right: -84px; }
         .case-paper { box-shadow: 6px 6px 0 0 #f3ecd9, 6px 6px 0 3px var(--ink); }
         .case-text > .case-card { padding: 14px 16px 12px; }
+        /* On a phone it runs to the edges of the paper, so its words stay as big as they can */
+        .case-text > .case-pic { width: auto; margin-inline: calc(-1 * var(--side)); }
+        .case-pic img { border-inline: 0; border-radius: 0; box-shadow: none; }
         .case-next { align-items: flex-start; }
       }
 
@@ -5562,7 +5569,17 @@
         // A stub of brown wax in a tin holder, its wick pulled out: light shows through the hollow
         candle: `<svg viewBox="0 0 100 100"><rect width="100" height="100" fill="#F48CC4"/><circle cx="50" cy="44" r="31" fill="#fff6c2" opacity=".55"/><g stroke="#14105a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="50" cy="80" rx="27" ry="7" fill="#c9ced8"/><path d="M76 78c9 0 11-9 3-10" fill="none"/><path d="M36 36v42c0 3.5 28 3.5 28 0V36" fill="#9a6a3e"/><path d="M36 47c9 3 19 3 28-1M36 56c9 3 19 3 28-1M36 65c9 3 19 3 28-1" fill="none" stroke="#6e4522" stroke-width="1.4"/><ellipse cx="50" cy="36" rx="14" ry="4.5" fill="#9a6a3e"/><ellipse cx="50" cy="36" rx="8.5" ry="2.4" fill="#DCF54B" stroke-width="1.6"/><path d="M70 30c7-5 5-13 9-17" fill="none"/></g></svg>`,
       };
-      // The chapters: one paragraph a line. "> " lines are a card in Lupin's hand; *italic* and **bold** as marked.
+      // The comic pages: a "! name" line in a chapter shows docs/cases/name.webp, described here for anyone who can't see
+      // it. They're files of their own, so a visitor only downloads the pages of the chapter they open.
+      const CASE_PICS = {
+        "chapter-1-page-1": "Comic page, told in blocks. A countess gasps at a candlelit dinner. Holmes, one eye huge behind his magnifying glass, asks: “And the fish?” A butler lifts the lid off a turbot that seems to know something. Holmes pulls the pearls out of it, while a guest with a monocle holds up his watch and smiles.",
+        "chapter-1-page-2": "Comic page, told in blocks. A gentleman in a top hat leans on a cab in the fog. He pours the real pearls out of his hat into Holmes’s hand, leaves a card that says Paul Sernine, and walks away. A line of game chat reads: “Paul Sernine left the game.”",
+        "chapter-2": "Comic page, told in blocks. Holmes and Watson stop at the door of 221B, where the fire is lit and a violin stands in its open case. A knife pins Lupin’s card to the mantelpiece. His letter is a page of a book. Mrs Hudson remembers the man from the gas company, who winks. Holmes holds her photograph.",
+        "chapter-3": "Comic page, told in blocks. Orphée is on the stage of the Opéra-Comique, with Holmes and Watson in Box 11. A velvet case holds nothing but a card. A voice with no name says: “Good night, Mister Sherlock Holmes.” Holmes turns round, afraid, to a shut door.",
+        "chapter-4": "Comic page, told in blocks. Holmes and Watson climb down under the stage. The old prompter says his candle was left there for luck. Its wick pulls out, and light pours up through the middle. Under a magnifying glass, one spiral groove runs round the wax.",
+      };
+      // The chapters: one paragraph a line. "> " lines are a card in Lupin's hand, and a "! name" line is a comic page;
+      // *italic* and **bold** as marked.
       const CASES = [
         {
           title: "The Gentleman in the Fog", filed: "2 Dec 2026", ev: "pearls",
@@ -5573,6 +5590,7 @@
             “The turbot, sir? It went back to the kitchen untouched.”
             “Then it is the one thing nobody searched.”
             The pearls were inside it. The second footman confessed before the sauce had cooled. It had taken Holmes eleven minutes.
+            ! chapter-1-page-1
             Outside, the fog had put out the street lamps. A slim gentleman was leaning on our cab as though it were his own. I knew him at once: the quiet guest who had sat at the Countess’s left, the only one at that table who had seemed amused.
             “Eleven minutes, Mr. Holmes. I had wagered on twelve.”
             “Then you have lost twice tonight,” said Holmes. “The pearls in that fish are paste. I bit one. The real ones are in your hat.”
@@ -5580,6 +5598,7 @@
             “A false name,” said Holmes.
             “Every letter of it is true. Only the order is a lie.” He touched his hat. “Good night, Mr. Holmes. I only needed you out of Baker Street tonight.”
             The fog took him.
+            ! chapter-1-page-2
             We drove home at a gallop. Our door was locked, our rooms exactly as we had left them. Holmes stood very still on the threshold. Then he crossed to the mantelpiece, and I saw his face change.
             What was missing, he made me swear never to write down. I have kept that oath for twenty years.
             Until Chapter II.`,
@@ -5605,6 +5624,7 @@
             It took Holmes eleven seconds. I counted. He crossed the room, stood a long moment with his back to me, and when he turned round he was holding her, more carefully than I have ever seen him hold anything.
             “Then he has stolen nothing,” I said.
             “He has stolen the only thing I had, Watson. The fact that I kept her.”
+            ! chapter-2
             He read the card again, slowly, the way he reads a cipher, and for the second time that night I saw his face change.
             “Pack a bag,” he said. “He has told us where he will be waiting.”
             I read that card a hundred times before I saw it.
@@ -5644,6 +5664,7 @@
             I have seen him face a loaded revolver without blinking. I had never once seen him afraid to turn round. He was afraid. He turned.
             Below us, at the very same moment, Orphée turned round too.
             The box was empty. The door was shut. On the stage Eurydice fell, and Orphée began to sing that he had lost her.
+            ! chapter-3
             Holmes did not move again until the last note. Then he said one word, very quietly, and I will not write it here.
             Not here. Some things belong in a museum.
             Chapter IV will hang in one.`,
@@ -5672,6 +5693,7 @@
             “It was never a candle,” said Holmes. “From Box Eleven you look down into it, as from no other seat in the house. When Orphée crossed the footlights, their light came up through the middle of it. A candle you could see through, Watson. He gave us the one seat in Paris from which it could be found.”
             So that was what he had seen below us in the last act, and why he had smiled.
             Then a woman had said good night behind him, and he had turned round.
+            ! chapter-4
             We had no phonograph. The night porter at our hotel had one, a Pathé with a horn like a brass lily, and for a louis and his low opinion of the English he carried it up to our rooms at one in the morning.
             Holmes fitted the cylinder himself. I have seen his hands steady over a lit fuse. They were not steady now. He set down the needle.
             A hiss, like rain on a far roof. A piano, very small, as if at the bottom of a well. And then her.
@@ -5738,6 +5760,7 @@
         if (el) el.textContent = msg;
       };
 
+      const casePic = (name) => `<figure class="case-pic"><img src="docs/cases/${name}.webp" alt="${esc(CASE_PICS[name])}" width="1080" height="1350" decoding="async" /></figure>`;
       function caseText(src) {
         const out = [];
         let card = [];
@@ -5750,7 +5773,8 @@
           if (t.startsWith("> ")) card.push(t.slice(2));
           else {
             flush();
-            if (t) out.push(`<p>${caseInline(t)}</p>`);
+            if (t.startsWith("! ")) out.push(casePic(t.slice(2)));
+            else if (t) out.push(`<p>${caseInline(t)}</p>`);
           }
         }
         flush();
@@ -6113,6 +6137,8 @@
         caseSay("Sealed. Not even Lupin can read it 🕯️");
         if (first) count("theory-sealed", true); // only that a theory was sealed: never the theory itself
       });
+      // A comic page that can't load, offline say, leaves no hole: the chapter reads on without it
+      caseBody.addEventListener("error", (e) => e.target.closest(".case-pic")?.remove(), true); // error doesn't bubble
       // ← and → turn to the case before or after
       caseDlg.addEventListener("keydown", (e) => {
         if (caseDlg.dataset.mode !== "read" || e.metaKey || e.ctrlKey || e.altKey || e.target.closest("input, textarea")) return;
