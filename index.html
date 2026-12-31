@@ -45,15 +45,10 @@
         min-height: 100vh; padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); overflow-x: clip;
         font-family: "Space Grotesk", system-ui, sans-serif; font-size: 16px; color: var(--ink); background: var(--bg);
         cursor: var(--cur); transition: background-color 0.5s ease; -webkit-font-smoothing: antialiased;
+        touch-action: manipulation; /* two quick taps on the rock dig, they don't zoom. Pinching still does */
         -webkit-tap-highlight-color: transparent; /* buttons have their own press effect instead of the browser's tap flash */
       }
       body { background-image: radial-gradient(rgba(246, 242, 230, 0.07) 1px, transparent 1.4px); background-size: 7px 7px; }
-      /* The ad-poster shapes: a zigzag cluster top left, stripes and a green moon on the right. Hero only, the rest stays calm */
-      body::before {
-        content: ""; position: absolute; top: 54px; left: 0; right: 0; height: 520px; z-index: -1; pointer-events: none;
-        background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 520 260' fill='none' stroke-linecap='round' stroke-linejoin='round'><path d='M-30 30 L50 140 L130 30 L210 140 L290 30' stroke='%23DCF54B' stroke-width='40'/><path d='M250 -20 L320 90 L390 -20 L460 90' stroke='%2336A9F0' stroke-width='26'/><path d='M300 205 L345 125 L385 215 Z' fill='%23F48CC4'/><path d='M440 185 L465 140 L492 192 Z' fill='%23DCF54B'/></svg>") left top / min(520px, 60vw) auto no-repeat,
-          url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 380' fill='none' stroke-linecap='round'><g stroke='%23F48CC4' stroke-width='13'><path d='M95 20H240M85 52H240M95 84H240M85 116H240M95 148H240M85 180H240'/></g><circle cx='205' cy='310' r='80' fill='%239BCB3B'/><circle cx='60' cy='300' r='34' stroke='%23F6F2E6' stroke-width='10'/></svg>") right 40px / min(220px, 26vw) auto no-repeat;
-      }
       button, input, textarea { font: inherit; color: inherit; }
       button { padding: 0; background: none; border: 0; }
       button, label, .card, .sign { cursor: var(--cur-hot); }
@@ -103,7 +98,7 @@
       @keyframes marquee { to { transform: translateX(-50%); } }
 
       /* ---------- Poster hero: RASA on a torn lime highlight ---------- */
-      .hero { display: flex; flex-direction: column; align-items: center; padding: 74px 0 30px; }
+      .hero { display: flex; flex-direction: column; align-items: center; padding: 44px 0 var(--street); }
       .rod, .hook { display: none; }
       .sign {
         --torn: polygon(1% 5%, 12% 0, 30% 4%, 52% 0, 71% 3%, 88% 0, 99% 4%, 100% 32%, 98% 64%, 100% 96%, 84% 100%, 63% 96%, 41% 100%, 20% 97%, 2% 100%, 0 70%, 2% 38%);
@@ -140,17 +135,46 @@
       .search svg { flex-shrink: 0; width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
       .search input { flex: 1; min-width: 0; padding: 13px 0; background: none; border: 0; outline: 0; font-size: 16px; font-weight: 600; text-overflow: ellipsis; }
       .search input::placeholder { color: #777; }
-      .stats { margin-bottom: 32px; text-align: center; }
+      .stats { margin-bottom: calc(var(--b) * 2.4); text-align: center; }
       .stats span {
         display: inline-block; padding: 5px 14px; background: var(--paper); border: 2px solid var(--ink); border-radius: 99px;
         font-size: 12px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
       }
 
+      /* ---------- The world behind the page (drawn by the script: see "The world behind the page") ---------- */
+      /* --b is the size of a block. With less room beside the sign, the street below it gets a strip of its own */
+      :root { --b: 48px; --street: calc(var(--b) * 3); }
+      @media (max-width: 1269px) { :root { --b: 32px; --street: calc(var(--b) * 6.7); } }
+      .world { position: absolute; z-index: -1; top: 0; left: 0; width: 100%; overflow: hidden; pointer-events: none; }
+      .world canvas { position: absolute; image-rendering: pixelated; }
+      .cloud { animation: drift linear infinite; }
+      @keyframes drift { from { transform: translateX(var(--from)); } to { transform: translateX(var(--to)); } }
+      /* Words straight on the world get a hard shadow, like a game's lettering */
+      .tagline { text-shadow: 3px 3px 0 var(--ink); }
+      .room .room-title { text-shadow: 2px 2px 0 var(--ink); }
+      .about-link, .hint { text-shadow: 1.5px 1.5px 0 var(--ink); }
+      .hint kbd { text-shadow: none; }
+      @media (hover: hover) { .about-link:hover { text-shadow: none; } }
+      /* Over rock that can be dug the pointer is a pickaxe, and over someone or something to meet it turns pink */
+      .digs { cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'><path fill='%2314105A' d='M2 1h8v1h2v1h1v1h1v2h1v7h-3V9h-1V8H9v1H8v1H7v1H6v1H5v1H4v1H3v1H1v-2h1v-1h1v-1h1v-1h1V9h1V8h1V7H6V6H5V5H2z'/><path fill='%2336A9F0' d='M3 2h6v1h2v1h1v1h1v2h1v5h-1V9h-1V7h-1V6h-1V5H9V4H3z'/><path fill='%23C08A55' d='M8 6h1v1h1v1H8v1H7v1H6v1H5v1H4v1H3v1H2v-1h1v-1h1v-1h1v-1h1V9h1V8h1V7H7z'/></svg>") 6 4, crosshair; }
+      .meets { cursor: var(--cur-hot); }
+      /* The bottom of it all: a museum label under a painted cave wall */
+      .deep { display: flex; align-items: flex-end; justify-content: center; min-height: calc(var(--b) * 8.4); margin-top: calc(var(--b) * 5); padding-bottom: calc(var(--b) * 0.9); }
+      .deep-in {
+        display: grid; justify-items: center; gap: 10px; width: min(440px, 100%); padding: 18px 22px 20px; text-align: center; background: var(--paper);
+        border: 3px solid var(--ink); border-radius: 14px; box-shadow: 6px 6px 0 var(--ink);
+      }
+      .deep h2 { font-size: 22px; line-height: 1.15; letter-spacing: -0.01em; }
+      .deep p { font-size: 15px; font-weight: 500; line-height: 1.5; text-wrap: balance; }
+      @media (max-width: 720px) { .deep { min-height: calc(var(--b) * 12); } }
+      @media (prefers-reduced-motion: reduce) { .cloud { animation-play-state: paused; } }
+      @media print { .world { display: none; } }
+
       /* ---------- Cards (flip to see the note) ---------- */
       /* The vault is a column of rooms, one per shelf (see Rooms below), and each room lays out its own cards:
          1 column on phones, 2 on small tablets, 3 on iPad portrait, 4 from iPad landscape up.
          220px is the narrowest a card gets while the "Web Series" label still fits its bar. */
-      .grid { display: grid; gap: clamp(52px, 7vw, 76px); }
+      .grid { display: grid; gap: calc(var(--b) * 5); } /* room for some rock between the rooms */
       .room-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 34px clamp(18px, 2.5vw, 28px); }
       .card {
         position: relative; display: grid; grid-template-columns: minmax(0, 1fr); perspective: 1200px; transform: rotate(calc(var(--tilt) * var(--tilt-k, 1)));
@@ -324,19 +348,19 @@
       /* ---------- Empty state ---------- */
       .empty {
         display: flex; flex-direction: column; align-items: center; gap: 10px; grid-column: 1 / -1; padding: 60px 20px;
-        background: rgba(255, 255, 255, 0.6); border: 3px dashed var(--ink); border-radius: 20px; text-align: center;
+        background: rgba(246, 242, 230, 0.92); border: 3px dashed var(--ink); border-radius: 20px; text-align: center; margin-bottom: calc(var(--b) * 3);
         backdrop-filter: blur(4px);
       }
       .empty b { font-size: 64px; line-height: 1; opacity: 0.3; }
       .empty h2 { font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; overflow-wrap: anywhere; }
       .empty p { max-width: 380px; color: #444; font-weight: 500; }
       .empty .btn { margin-top: 10px; }
-      .hint { margin-top: 48px; color: var(--paper); font-size: 13px; font-weight: 600; text-align: center; }
+      .hint { margin-top: calc(var(--b) * 2.3); color: var(--paper); font-size: 13px; font-weight: 600; text-align: center; }
       .hint kbd { margin: 0 2px; }
 
       /* ---------- Rooms: each shelf's cards hang together in a room of their own ---------- */
       /* The sign: the shelf's icon on a tile, the room's name, how many pieces it holds and what the room feels like */
-      .room { display: grid; gap: 30px; }
+      .room { display: grid; gap: 30px; padding-bottom: calc(var(--b) * 2.7); } /* the furniture stands under the cards */
       .room-sign { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding-bottom: 16px; border-bottom: 3px solid var(--paper); }
       .room-tile {
         display: grid; place-items: center; flex-shrink: 0; width: 58px; height: 58px; background: var(--c);
@@ -358,7 +382,7 @@
       /* The end of a room: an empty frame on its nail, reserved for the next piece. Tapping it adds one there. */
       .frame {
         position: relative; display: grid; place-content: center; justify-items: center; gap: 4px; min-height: clamp(130px, 20vw, 180px);
-        padding: 30px 16px 20px; background: rgba(255, 255, 255, 0.4); border: 3px dashed var(--ink); border-radius: 16px; text-align: center;
+        padding: 30px 16px 20px; background: rgba(246, 242, 230, 0.92); border: 3px dashed var(--ink); border-radius: 16px; text-align: center;
         transition: background-color 0.2s, transform 0.35s var(--spring);
       }
       .frame::before { content: ""; position: absolute; top: 12px; left: 50%; width: 10px; height: 10px; margin-left: -5px; background: var(--ink); border-radius: 50%; }
@@ -374,8 +398,7 @@
       .frame b { font-size: 15px; }
       /* Shelves with nothing in them yet wait behind the tape */
       .soon {
-        display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 22px 20px 20px; background: rgba(255, 255, 255, 0.45);
-        border: 3px dashed var(--ink); border-radius: 18px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px 6px calc(var(--b) * 2.2); /* the rails run under them */
       }
       .soon h2 {
         padding: 5px 12px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink);
@@ -464,6 +487,10 @@
       .pet.hop { animation: hop 0.6s var(--spring); }
       .pet.shake { animation: shake 0.5s; }
       .pet-body { fill: var(--pet, #dcf54b); transition: fill 0.4s; }
+      /* Below the grass, Rasu puts a miner's helmet on */
+      .helmet { opacity: 0; transform: translateY(-22px) rotate(-14deg); transform-origin: 40px 32px; transition: opacity 0.2s, transform 0.45s var(--spring); }
+      .pet.miner .helmet { opacity: 1; transform: none; }
+      .pet.miner .sprout { opacity: 0; }
       .sprout { transform-origin: 40px 17px; animation: sway 3s ease-in-out infinite; }
       .eye { transform-box: fill-box; transform-origin: center; transition: transform 0.08s; }
       .pet.blink .eye, .pet.asleep .eye { transform: scaleY(0.12); }
@@ -562,7 +589,7 @@
         color: var(--paper); text-transform: uppercase; text-decoration: underline 2px; text-underline-offset: 5px;
       }
       @media (hover: hover) { .about-link:hover { background: var(--yellow); color: var(--ink); } }
-      .about { margin-top: 80px; margin-bottom: 40px; scroll-margin-top: 24px; }
+      .about { margin-top: calc(var(--b) * 5.6); scroll-margin-top: calc(var(--b) * 2); }
       .about-in {
         padding: clamp(24px, 5vw, 52px); background: var(--paper); border: 3px solid var(--ink); border-radius: 22px;
         box-shadow: 8px 8px 0 var(--ink);
@@ -826,7 +853,7 @@
       }
 
       /* ---------- Feedback: switches instead of a form ---------- */
-      .fb { margin-top: 80px; scroll-margin-top: 24px; }
+      .fb { margin-top: calc(var(--b) * 5.4); scroll-margin-top: calc(var(--b) * 2.6); }
       .fb-in {
         display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px); gap: clamp(28px, 5vw, 64px); align-items: center;
         padding: clamp(24px, 5vw, 52px); border: 3px solid var(--ink); border-radius: 22px; box-shadow: 8px 8px 0 var(--ink);
@@ -932,13 +959,12 @@
         .f { gap: 6px; padding: 8px 8px 8px 11px; }
       }
       @media (max-width: 560px) {
-        .hero { padding: 32px 0 24px; }
+        .hero { padding-top: 24px; }
         .sign { padding: 24px 34px 18px; }
         .hook.l { left: 28px; }
         .hook.r { right: 28px; }
-        .tagline { margin-top: 28px; }
+        .tagline { margin-top: 22px; }
         .add-txt { display: none; }
-        .about, .fb { margin-top: 56px; }
       }
       /* Phones: the dialog uses more of the screen and the shelves sit in a 2 × 2 grid */
       @media (max-width: 520px) {
@@ -1425,6 +1451,7 @@
     </style>
   </head>
   <body>
+    <div class="world" id="world" aria-hidden="true"></div>
     <div class="marquee" aria-hidden="true"><div class="mq-track" id="mq"></div></div>
 
     <header class="hero wrap">
@@ -1528,6 +1555,15 @@
       </div>
     </footer>
 
+    <section class="deep wrap" id="deep" aria-labelledby="deepTitle">
+      <div class="deep-in">
+        <h2 id="deepTitle">The first museum was a wall</h2>
+        <p>More than 40,000 years ago, people held a hand to the rock and blew colour over it. It still says “I was here”.</p>
+        <p id="handNote" hidden>One of these is yours now. It stays on this device.</p>
+        <button class="btn sm yellow" id="handBtn" type="button">Leave your hand ✋</button>
+      </div>
+    </section>
+
     <nav class="dock" aria-label="Vault shelves">
       <!-- Rasu, the vault pet: sits on the dock and talks through the speech bubble -->
       <div class="pet-wrap">
@@ -1548,6 +1584,9 @@
             <ellipse cx="20" cy="53" rx="5" ry="3" fill="#FF5C8A" opacity=".55" />
             <ellipse cx="60" cy="53" rx="5" ry="3" fill="#FF5C8A" opacity=".55" />
             <path id="mouth" d="M34 53Q40 59 46 53" fill="none" stroke="#111" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <g class="helmet" stroke="#111" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+              <path d="M17 32C17 17 27 11 40 11s23 6 23 21Z" fill="#FFC94D" /><path d="M11 32h58" stroke-width="6" /><circle cx="40" cy="22" r="6" fill="#FFF6CC" />
+            </g>
           </svg>
         </button>
         <span class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>Z</i></span>
@@ -2388,7 +2427,7 @@
         };
         petMood(mood);
         hop(mood === "sad" ? "shake" : "hop");
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), undo ? 5000 : 3000);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), undo ? 5000 : Math.max(3000, msg.length * 75)); // long enough to read
       }
 
       function swing() {
@@ -5055,7 +5094,7 @@
         flat: ["M35 56h10", "none"],
       };
       const SHELF_TALK = { all: "Everything, all at once!", music: "Turn it up! ♪", book: "Shh… reading.", series: "Just one more episode…", movie: "Popcorn time!" };
-      const QUIPS = ["Hehe, that tickles!", "Pat pat ✦", "I guard the vault. Mostly I nap.", "Found a new favourite lately?", "Press R and I'll pick something.", "You have great taste, you know."];
+      const QUIPS = ["Hehe, that tickles!", "Pat pat ✦", "I guard the vault. Mostly I nap.", "Found a new favourite lately?", "Press R and I'll pick something.", "You have great taste, you know.", "Every card leaves a gem in the rock. Dig one up!", "Lupin is hiding on this page. Ask Holmes, up on the grass.", "The deeper you scroll, the older it gets."];
       let moodTimer, sleepTimer, gazeTimer, gaze = null, asleep = false, raf = 0;
       let mx = innerWidth / 2, my = innerHeight / 2, lastMove = 0;
 
@@ -6296,8 +6335,1097 @@
         if (m) openCases(m[2] || Number(m[1]) || 0);
       }
 
+      // ---------- The world behind the page ----------
+      // The page is one slice of a block world, and scrolling down is digging down. The sky keeps the visitor's own clock
+      // and tonight's moon. Each shelf is a room dug into the rock, furnished for what it holds. The media buried between
+      // the rooms get older the deeper you go, down to the first museum wall there was. Every card leaves a gem of its
+      // shelf's colour in the rock: dig it up and Rasu reads its note back to you. The username seeds the rock, so nobody
+      // else has the same one, and Lupin hides somewhere new each day.
+      // It's decoration, so it's hidden from screen readers and never covers a button. It's drawn at one dot for every 3
+      // pixels (2 on narrower screens) and scaled up, in strips that scroll with the page, so even a long page costs little.
+      const world = (() => {
+        const root = $("#world"), S = 16; // S: dots along the edge of a block
+        const INK = [20, 16, 90];
+
+        // ----- Chance that never changes its mind: the same place always gets the same number
+        const h2 = (x, y = 0, s = 0) => {
+          let h = (x * 374761393 + y * 668265263 + s * 962287) | 0;
+          h = Math.imul(h ^ (h >>> 13), 1274126177);
+          return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+        };
+        // Smooth noise from 0 to 1; with wx and wy it repeats, so a tile's edges meet
+        function noise(x, y, s = 0, wx = 1e9, wy = 1e9) {
+          const i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, u = f * f * (3 - 2 * f), v = g * g * (3 - 2 * g);
+          const p = (a, b) => h2(((a % wx) + wx) % wx, ((b % wy) + wy) % wy, s);
+          return (p(i, j) * (1 - u) + p(i + 1, j) * u) * (1 - v) + (p(i, j + 1) * (1 - u) + p(i + 1, j + 1) * u) * v;
+        }
+
+        // ----- Colours
+        const rgb = (c) => (typeof c === "string" ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c);
+        const mix = (a, b, t) => { a = rgb(a); b = rgb(b); return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t); };
+        const lit = (c, k) => rgb(c).slice(0, 3).map((v) => Math.min(255, v * k));
+        const css = (c, a = 1) => { const [r, g, b] = rgb(c); return `rgba(${r | 0},${g | 0},${b | 0},${a})`; };
+        // ----- Textures: each one is 16 × 16 dots, painted once from a few numbers. All of it is our own pixel art
+        const tiles = new Map();
+        const canvas = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+        function tile(key, paint, w = S, h = S) {
+          let cv = tiles.get(key);
+          if (cv) return cv;
+          tiles.set(key, (cv = canvas(w, h)));
+          const g = cv.getContext("2d"), img = g.createImageData(w, h);
+          let q = 7;
+          for (const ch of key) q = (q * 31 + ch.charCodeAt(0)) % 2147483647;
+          const r = (a = 0, b = 1) => ((q = (q * 16807) % 2147483647), a + ((b - a) * q) / 2147483647);
+          for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+            const c = paint(x, y, r);
+            if (!c) continue;
+            const [R, G, Bl, A = 255] = rgb(c);
+            img.data.set([R, G, Bl, A], i);
+          }
+          g.putImageData(img, 0, 0);
+          return cv;
+        }
+        const steps = (n, ...cs) => cs[Math.min(cs.length - 1, Math.max(0, Math.floor(n * cs.length)))]; // pick one by how high n is
+        const dirtDot = (x, y, r, v) => steps(noise(x / 2.7, y / 2.7, v, 6, 6) * 0.75 + r() * 0.3, "#5f3a37", "#734a40", "#7f5345", "#7f5345", "#8f614f", "#a27460");
+        const BOOKS = ["#a33b3b", "#2f7a5a", "#c79a3c", "#5b479a", "#b5a27a", "#7a4a2c", "#2f6690", "#c4662f", "#8c2a55", "#3f8f8a"];
+        const TEX = {
+          dirt: (v) => tile("dirt" + v, (x, y, r) => dirtDot(x, y, r, v)),
+          grass: (v) => tile("grass" + v, (x, y, r) => {
+            const d = 3 + Math.floor(h2(x, v, 3) * 3.4); // how far the grass hangs over the dirt
+            if (y >= d) return y === d ? "#54322f" : dirtDot(x, y, r, v);
+            return y === 0 ? steps(r(), "#c6e95a", "#d6f36c") : y === d - 1 ? "#6d9a2a" : steps(r(), "#86b832", "#9bcb3b", "#9bcb3b", "#b2dc4a");
+          }),
+          stone: (c, v) => tile("stone" + c + v, (x, y, r) => lit(c, steps(noise(x / 4, y / 2, v + 11, 4, 8) + r(-0.09, 0.09), 0.86, 0.93, 0.97, 1, 1, 1.05, 1.12))),
+          slab: (c, v) => tile("slab" + c + v, (x, y, r) => { // deeper rock lies in flat sheets
+            const row = (y + v * 5) % 5, n = noise(x / 5, y / 1.3, v + 31, 3.2, 12);
+            return lit(c, (row === 0 ? 0.8 : row === 1 ? 1.09 : 1) * steps(n + r(-0.08, 0.08), 0.9, 0.96, 1, 1.05));
+          }),
+          bed: (v) => tile("bed" + v, (x, y, r) => steps(noise(x / 3, y / 2.4, v + 51, 5, 6) + r(-0.12, 0.12), "#0a0730", "#14105a", "#1f1b70", "#35318f", "#5450b8")),
+          // Walls. They stay dark and calm, because the page's words are written on them
+          foam: (c) => tile("foam" + c, (x, y) => { // a recording studio's sound foam: little pyramids
+            const a = (x % 8) - 3.5, b = (y % 8) - 3.5;
+            return lit(c, Math.abs(a) > Math.abs(b) ? (a < 0 ? 1.03 : 0.9) : b < 0 ? 1.12 : 0.82);
+          }),
+          books: (v) => tile("books" + v, (x, y, r) => {
+            if (y > 13) return y === 14 ? "#53323c" : "#2c1826"; // the shelf
+            let X = 0, i = 0, w = 0, tall = 0;
+            for (; X <= x; i++) { w = Math.min(16 - X, 2 + Math.floor(h2(i, v, 101) * 3)); tall = 8 + Math.floor(h2(i, v, 102) * 5); X += w; }
+            if (y < 14 - tall) return y === 0 ? "#120b22" : "#1b1130";
+            const c = mix(BOOKS[Math.floor(h2(i, v, 103) * BOOKS.length)], "#2a1a34", 0.38), e = X - 1 - x, Y = y - (14 - tall);
+            return lit(c, (e === 0 ? 0.5 : e === w - 1 ? 0.86 : 0.7) * (Y === 2 || Y === tall - 3 ? 1.4 : 1) * r(0.97, 1.03));
+          }),
+          retro: (c) => tile("retro" + c, (x, y) => { // a seventies living room
+            const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)) + (Math.min(Math.abs(x - 7.5), Math.abs(y - 7.5)) > 4.6 ? 1.5 : 0);
+            return lit(c, d < 2 ? 1.3 : d < 4 ? 0.82 : d < 6 ? 1.12 : d < 7.6 ? 0.9 : 1);
+          }),
+          curtain: (c) => tile("curtain" + c, (x, y, r) => lit(c, [1.2, 1.06, 0.88, 0.68, 0.56, 0.74, 0.94, 1.12, 1.2, 1.02, 0.82, 0.62, 0.7, 0.9, 1.08, 1.16][x] * r(0.97, 1.03))),
+          argyle: (c) => tile("argyle" + c, (x, y) => { const d = Math.abs(x - 7.5) + Math.abs(y - 7.5); return lit(c, d < 3 ? 1.3 : d < 7 ? 1.08 : d < 8.5 ? 0.86 : 1); }),
+          sbrick: (c, v = 0) => tile("sbrick" + c + v, (x, y, r) => { const row = y >> 3, X = (x + row * 8) % 16, e = y % 8 === 7 || X === 15; return lit(c, (e ? 0.62 : y % 8 === 0 || X === 0 ? 1.16 : 1) * r(0.94, 1.06)); }),
+          brick: (c, m, v = 0) => tile("brick" + c + v, (x, y, r) => {
+            const row = y >> 2, X = (x + (row % 2) * 4) % 16;
+            return y % 4 === 3 || X % 8 === 7 ? m : lit(c, (0.86 + ((row * 5 + (X >> 3) * 3 + v * 2) % 5) * 0.07) * r(0.95, 1.05));
+          }),
+          planks: (c, v = 0) => tile("planks" + c + v, (x, y, r) => {
+            const b = y >> 2, j = [7, 15, 3, 11][(b + v) % 4];
+            return lit(c, [1, 0.92, 1.05, 0.96][b] * (y % 4 === 3 ? 0.66 : x === j ? 0.74 : 1) * (Math.sin(x * 0.9 + b * 5 + (y % 4) * 2.2) > 0.72 ? 0.9 : 1) * r(0.96, 1.04));
+          }),
+          beam: (c) => tile("beam" + c, (x, y, r) => (x < 4 || x > 11 ? null : lit(c, (x === 4 || x === 11 ? 0.66 : x === 6 || x === 9 ? 0.86 : 1.05) * r(0.94, 1.06)))),
+          carpet: (c, k) => tile("carpet" + c, (x, y, r) => (y < 3 ? lit(c, (y === 0 ? 1.3 : 1) * r(0.94, 1.06)) : y === 3 ? k : lit(c, ((x + y) % 4 === 0 ? 0.5 : 0.6) * r(0.95, 1.05)))),
+          slate: (c) => tile("slate" + c, (x, y, r) => { const row = y >> 2, X = (x + (row % 2) * 2) % 4; return lit(c, (y % 4 === 3 ? 0.58 : X === 3 ? 0.74 : 0.92 + ((row * 7 + (x >> 2) * 3) % 4) * 0.07) * r(0.95, 1.05)); }),
+          ledge: (c) => tile("ledge" + c, (x, y, r) => lit(c, (y < 3 ? 1.15 : y < 5 ? 0.7 : y > 12 ? 0.8 : 1) * (x === 15 ? 0.85 : 1) * r(0.97, 1.03))),
+          leaves: (c, v) => tile("leaves" + c + v, (x, y, r) => { const n = noise(x / 2.4, y / 2.4, v + 71, 6.67, 6.67) + r(-0.14, 0.14); return n < 0.14 ? null : lit(c, steps(n, 0.66, 0.8, 0.92, 1, 1.06, 1.16)); }),
+          log: (c) => tile("log" + c, (x, y, r) => (x < 3 || x > 12 ? null : lit(c, (x === 3 || x === 12 ? 0.6 : [5, 8, 10].includes(x) ? 0.82 : 1) * r(0.92, 1.08)))),
+          iron: () => tile("iron", (x, y) => (x === y || x === 15 - y || x < 2 || x > 13 ? lit("#6f72bd", x < 2 || x === y ? 1.15 : 0.82) : y < 1 ? "#4a4d92" : null)),
+          deck: () => tile("deck", (x, y) => (y < 5 ? lit("#6f72bd", y === 0 ? 1.3 : y === 4 ? 0.6 : 1) : y < 8 && x % 3 === 0 ? "#4a4d92" : null)),
+          window: (on, v = 0) => tile("window" + on + v, (x, y) => {
+            if (x < 2 || x > 13 || y < 1 || y > 14) return y > 14 ? "#e9dfd0" : "#cfc2b4";
+            if (x === 2 || x === 13 || y === 1 || y === 14 || x === 7 || x === 8 || y === 7) return "#3a2230";
+            if (!on) return x + y < 14 && (x + y) % 6 < 2 ? "#5f74c4" : "#3a4a96";
+            const shade = v === 1 && ((y > 9 && x > 3 && x < 12) || (y > 4 && y < 11 && x > 5 && x < 10) || (y === 5 && x > 3 && x < 12)); // someone in a deerstalker is in
+            return shade ? "#7a4a2c" : y < 4 ? "#ffe9a8" : "#ffd36b";
+          }),
+          door: (part) => tile("door" + part, (x, y) => {
+            if (x < 2 || x > 13 || (part === 0 && y < 2)) return "#e9dfd0";
+            const Y = y + part * 16, edge = x === 2 || x === 13 || Y === 2, pane = (Y > 5 && Y < 14) || (Y > 17 && Y < 28);
+            if (part === 1 && x === 11 && y > 1 && y < 4) return "#f0c65a";
+            return edge ? "#0b0836" : pane && x > 4 && x < 11 ? (x === 5 || Y === 6 || Y === 18 ? "#1a1650" : "#2a2570") : "#1c1854";
+          }),
+          ladder: () => tile("ladder", (x, y) => (x === 3 || x === 12 ? "#c08a55" : x === 4 || x === 11 ? "#7a5236" : y % 5 === 1 && x > 3 && x < 12 ? "#d9a468" : y % 5 === 2 && x > 3 && x < 12 ? "#7a5236" : null)),
+          rail: () => tile("rail", (x, y) => (y === 12 ? "#c9cbe8" : y === 13 ? "#7a7cb8" : y > 13 && x % 5 < 3 ? "#7a5236" : null)),
+          note: () => tile("note", (x, y, r) => {
+            const e = Math.min(x, y, 15 - x, 15 - y), on = (x === 8 && y > 3 && y < 12) || (y > 3 && y < 6 && x > 7 && x < 12) || (y > 9 && y < 13 && x > 4 && x < 9);
+            return e === 0 ? "#4a2a3a" : on ? "#f48cc4" : lit("#8a5540", (e === 1 ? 0.8 : 1) * r(0.92, 1.06));
+          }),
+          lamp: (c, on) => tile("lamp" + c + on, (x, y, r) => { // the lamps wired to the feedback switches
+            const e = Math.min(x, y, 15 - x, 15 - y), cross = Math.abs(x - 7.5) + Math.abs(y - 7.5);
+            if (e < 1) return "#14105a";
+            if (e < 2) return on ? lit(c, 0.7) : "#3a2f66";
+            return on ? (cross < 4 ? "#ffffff" : mix(c, "#ffffff", 0.35 - e * 0.05 + (x % 5 === 2 || y % 5 === 2 ? -0.2 : 0.1))) : lit(mix(c, INK, 0.72), (x % 5 === 2 || y % 5 === 2 ? 0.75 : 1) * r(0.92, 1.08));
+          }),
+          ochre: (v) => tile("ochre" + v, (x, y, r) => lit("#c08a5e", steps(noise(x / 5, y / 4, v + 91, 3.2, 4) + r(-0.07, 0.07), 0.8, 0.9, 0.96, 1, 1.06, 1.14))),
+          crack: (n) => tile("crack" + n, (x, y) => { // spreading from the middle, one more ring with every strike
+            const d = Math.hypot(x - 7.5, y - 7.5), a = Math.atan2(y - 7.5, x - 7.5) + noise(x / 3, y / 3, 13) * 1.1;
+            return d < 3 + n * 3 && Math.abs(Math.sin(a * 2.5)) < 0.9 / (d + 1.2) ? [20, 16, 90, 230] : null;
+          }),
+          gem: (c, big) => tile("gem" + c + big, (x, y) => { // one cut stone in the rock for every card
+            const X = x - 7.5, Y = y - (big ? 7 : 7.5), w = big ? 6.6 : 5, top = big ? -4.6 : -3.6, girdle = big ? -1.2 : -1, low = big ? 6.4 : 5;
+            const half = Y < top ? -1 : Y <= girdle ? w - (girdle - Y) * 0.9 : Y <= low ? w * (1 - (Y - girdle) / (low - girdle)) : -1;
+            if (half < 0 || Math.abs(X) > half + 0.6) return null;
+            if (Math.abs(X) > half - 0.5 || Y < top + 0.9 || (Y > girdle && Math.abs(X) > half - 1)) return INK;
+            if (Y <= girdle) return Math.abs(X) < w * 0.42 ? mix(c, "#ffffff", 0.62) : mix(c, "#ffffff", X < 0 ? 0.42 : 0.12);
+            return X < -w * 0.2 * (1 - Y / 12) ? mix(c, "#ffffff", 0.22) : X < w * 0.25 ? lit(c, 0.98) : lit(c, 0.7);
+          }),
+        };
+
+        // ----- Things made of bigger pieces: drawn with boxes and discs, then given the ink outline the rest of Rasa has
+        const sprites = new Map();
+        function sprite(key, w, h, paint, edge = true) {
+          let cv = sprites.get(key);
+          if (cv) return cv;
+          const raw = canvas(w + 2, h + 2), g = raw.getContext("2d");
+          g.translate(1, 1);
+          const b = (x, y, bw, bh, c) => { g.fillStyle = css(c); g.fillRect(x, y, bw, bh); };
+          b.disc = (cx, cy, r, c) => { g.fillStyle = css(c); for (let y = Math.round(cy - r); y <= cy + r + 0.01; y++) { const x = Math.floor(Math.sqrt((r + 0.3) ** 2 - (y - cy) ** 2)); g.fillRect(Math.round(cx) - x, y, x * 2 + 1, 1); } };
+          b.hole = (x, y, bw, bh) => g.clearRect(x, y, bw, bh);
+          b.art = (x, y, rows, pal, flip) => rows.forEach((row, j) => [...row].forEach((ch, i) => pal[ch] && b(x + (flip ? row.length - 1 - i : i), y + j, 1, 1, pal[ch])));
+          b.num = (x, y, text, c) => { for (const ch of text) { const w = wide(ch) - 1; [...DIGITS[ch]].forEach((row, j) => { for (let k = 0; k < w; k++) if (parseInt(row, 16) & ((1 << (w - 1)) >> k)) b(x + k, y + j, 1, 1, c); }); x += w + 1; } };
+          b.img = (cv2, x, y) => g.drawImage(cv2, x, y);
+          paint(b, g);
+          sprites.set(key, (cv = edge ? outlined(raw) : raw));
+          return cv;
+        }
+        function outlined(raw) {
+          const cv = canvas(raw.width, raw.height), g = cv.getContext("2d");
+          for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) g.drawImage(raw, x, y);
+          g.globalCompositeOperation = "source-in";
+          g.fillStyle = css(INK);
+          g.fillRect(0, 0, cv.width, cv.height);
+          g.globalCompositeOperation = "source-over";
+          g.drawImage(raw, 0, 0);
+          return cv;
+        }
+        // A tiny font, five rows of dots to a letter. Digits are 3 dots wide, letters 4 and a stop 1
+        const DIGITS = { 0: "75557", 1: "26227", 2: "71747", 3: "71717", 4: "55711", 5: "74717", 6: "74757", 7: "71222", 8: "75757", 9: "75717", A: "69f99", B: "e9e9e", C: "78887", L: "8888f", ".": "00001", " ": "00000" };
+        const wide = (ch) => (ch === "." ? 2 : ch === " " ? 3 : ch > "9" ? 5 : 4), wideText = (s) => [...s].reduce((n, ch) => n + wide(ch), 0);
+
+        // People: a head of 8, a body of 8 × 12, arms and legs of 4 × 12, like the comic's
+        function person(key, o) {
+          return sprite("who-" + key, 20, 40, (b, g) => {
+            const y = 8, skin = o.skin || "#e8b48f", dark = lit(o.coat, 0.78);
+            b(6, y + 20, 4, 11, o.legs); b(10, y + 20, 4, 11, lit(o.legs, 0.8));
+            b(5, y + 30, 5, 2, "#120e2c"); b(10, y + 30, 5, 2, "#120e2c");
+            b(6, y + 8, 8, 12, o.coat); b(2, y + 8, 4, 11, lit(o.coat, 0.92)); b(14, y + 8, 4, 11, dark); b(13, y + 8, 1, 12, dark);
+            b(2, y + 18, 4, 2, o.glove || skin); b(14, y + 18, 4, 2, lit(o.glove || skin, 0.9));
+            b(6, y, 8, 8, skin); b(13, y, 1, 8, lit(skin, 0.86)); b(6, y, 8, 2, o.hair); b(6, y + 2, 1, 2, o.hair); b(13, y + 2, 1, 2, o.hair);
+            b(7, y + 4, 2, 1, "#ffffff"); b(11, y + 4, 2, 1, "#ffffff"); b(8, y + 4, 1, 1, "#1d1a4a"); b(11, y + 4, 1, 1, "#1d1a4a"); b(9, y + 5, 2, 1, lit(skin, 0.8));
+            o.more(b, y, g);
+          });
+        }
+        const WHO = {
+          holmes: () => person("holmes", { coat: "#8a6b46", legs: "#38304e", hair: "#33211c", more: (b, y) => {
+            for (let i = 0; i < 6; i++) b(2 + ((i * 5) % 14), y + 9 + i * 2, 2, 1, "#5e4630"); // tweed
+            b(2, y + 8, 16, 1, "#a5855a"); b(2, y + 13, 16, 1, "#5e4630"); b(8, y + 8, 4, 3, "#f6f2e6"); b(9, y + 9, 2, 2, "#5b479a");
+            b(5, y - 1, 10, 2, "#6b5136"); b(6, y - 4, 8, 3, "#9c7a50"); b(7, y - 5, 6, 1, "#9c7a50"); b(9, y - 6, 2, 1, "#6b5136"); b(7, y - 3, 1, 1, "#6b5136"); b(10, y - 4, 1, 1, "#6b5136"); b(12, y - 3, 1, 1, "#6b5136");
+            b(10, y + 6, 4, 1, "#3a2018"); b(14, y + 5, 2, 2, "#5a3020"); // pipe
+          } }),
+          lupin: () => person("lupin", { coat: "#241d3a", legs: "#1a1530", hair: "#3b2419", glove: "#fbf8f0", more: (b, y) => {
+            b(8, y + 8, 4, 8, "#fbf8f0"); b(7, y + 8, 1, 6, "#4a3a66"); b(12, y + 8, 1, 6, "#4a3a66"); b(8, y + 8, 4, 1, "#f0c65a"); b(9, y + 11, 1, 1, "#f0c65a"); b(9, y + 14, 1, 1, "#f0c65a");
+            b(0, y + 9, 2, 20, "#a3243c"); b(18, y + 9, 2, 20, "#a3243c"); b(1, y + 8, 2, 20, "#17122a"); b(17, y + 8, 2, 20, "#17122a"); // cape
+            b(4, y - 1, 12, 1, "#17122a"); b(6, y - 7, 8, 6, "#241d3a"); b(6, y - 7, 2, 6, "#3a3058"); b(6, y - 2, 8, 1, "#c8283f");
+            b(10, y + 3, 4, 1, "#f0c65a"); b(10, y + 5, 4, 1, "#f0c65a"); b(10, y + 4, 1, 1, "#f0c65a"); b(13, y + 4, 1, 3, "#f0c65a"); // monocle
+            b(8, y + 6, 4, 1, "#3b2419"); b(12, y + 6, 1, 1, "#b0564a");
+          } }),
+          watson: () => person("watson", { coat: "#4b5f8f", legs: "#2e2a4a", hair: "#7a4f2a", more: (b, y) => {
+            b(8, y + 8, 4, 4, "#f6f2e6"); b(9, y + 9, 2, 3, "#c8283f"); b(7, y + 6, 6, 1, "#7a4f2a"); b(6, y + 7, 2, 1, "#7a4f2a"); b(12, y + 7, 2, 1, "#7a4f2a");
+            b(5, y - 1, 10, 1, "#2a2540"); b(6, y - 4, 8, 3, "#3a3458"); b(7, y - 5, 6, 1, "#3a3458"); b(6, y - 2, 8, 1, "#1d1a30");
+          } }),
+        };
+
+        // Furniture, one function each. Everything stands on its bottom edge
+        const WOOD = "#8a5540", GOLD = "#f0c65a";
+        const THING = {
+          speaker: () => sprite("speaker", 24, 40, (b) => {
+            b(0, 0, 24, 40, "#2b2550"); b(1, 1, 22, 38, "#3a3368"); b(1, 1, 22, 1, "#5a5290");
+            for (const [y, r] of [[10, 6], [27, 9]]) { b.disc(12, y, r, "#f48cc4"); b.disc(12, y, r - 1, "#1a1538"); b.disc(12, y, r - 3, "#4a4280"); b.disc(12, y, 1, "#f48cc4"); }
+          }),
+          gramophone: () => sprite("gramophone", 30, 36, (b) => {
+            for (let i = 0; i < 15; i++) b(4 + i, 1 + Math.floor(i * 0.55), 2, 17 - Math.floor(i * 1.1), i < 2 ? "#ffe9a8" : i % 3 ? GOLD : "#d9a03c");
+            b(3, 2, 2, 15, "#fff3c4"); b(19, 9, 2, 12, "#b07a2c"); b(17, 20, 4, 2, "#b07a2c");
+            b(8, 22, 20, 2, "#1a1538"); b(10, 21, 16, 1, "#f48cc4"); b(6, 24, 24, 10, WOOD); b(6, 24, 24, 1, "#b57a58"); b(8, 27, 20, 5, "#6d4032"); b(5, 34, 26, 2, "#4a2a3a");
+          }),
+          plant: () => sprite("plant", 18, 26, (b) => {
+            for (const [x, y, w, h, c] of [[8, 4, 2, 14, "#5f8a2a"], [3, 2, 5, 3, "#9bcb3b"], [1, 5, 4, 5, "#86b832"], [10, 0, 5, 4, "#b2dc4a"], [13, 4, 4, 5, "#86b832"], [4, 8, 4, 4, "#9bcb3b"], [10, 7, 5, 4, "#9bcb3b"], [6, 11, 7, 3, "#6d9a2a"]]) b(x, y, w, h, c);
+            b(4, 17, 10, 2, "#e0785a"); b(5, 19, 8, 7, "#c4583f"); b(5, 19, 2, 7, "#e0785a");
+          }),
+          globe: () => sprite("globe", 18, 26, (b) => {
+            b.disc(9, 9, 8, "#36a9f0"); b(4, 4, 5, 4, "#9bcb3b"); b(6, 8, 3, 5, "#9bcb3b"); b(11, 6, 4, 4, "#9bcb3b"); b(12, 11, 3, 2, "#9bcb3b"); b(4, 3, 3, 1, "#bfe6ff");
+            b(8, 17, 2, 6, GOLD); b(4, 23, 10, 3, WOOD); b(4, 23, 10, 1, "#b57a58");
+          }),
+          lectern: () => sprite("lectern", 24, 30, (b) => {
+            b(10, 12, 4, 14, WOOD); b(5, 26, 14, 4, "#6d4032"); b(2, 9, 20, 4, "#a06a4a"); b(1, 4, 10, 6, "#f6f2e6"); b(12, 4, 10, 6, "#fffaf0"); b(11, 5, 1, 6, "#b8a88a");
+            for (let i = 0; i < 2; i++) { b(3, 6 + i * 2, 6, 1, "#8f8af8"); b(14, 6 + i * 2, 6, 1, "#8f8af8"); }
+          }),
+          armchair: () => sprite("armchair", 34, 42, (b) => { // Watson, reading
+            b(3, 8, 28, 30, "#7a2438"); b(3, 8, 28, 2, "#b04058"); b(5, 11, 24, 14, "#943048"); b.img(WHO.watson(), 6, 0);
+            b(3, 26, 28, 12, "#943048"); b(3, 26, 28, 1, "#c05468"); b(0, 20, 6, 18, "#a83a52"); b(28, 20, 6, 18, "#8a2c42"); b(0, 20, 6, 2, "#d06a7e"); b(28, 20, 6, 2, "#c05468");
+            b(8, 20, 9, 8, "#2f7a5a"); b(17, 20, 9, 8, "#26644a"); b(9, 21, 7, 6, "#3f9470"); b(16, 19, 2, 9, "#f6f2e6"); b(4, 38, 3, 3, "#4a2a3a"); b(27, 38, 3, 3, "#4a2a3a");
+          }),
+          tomes: () => sprite("tomes", 20, 18, (b) => { [["#a33b3b", 1, 16], ["#c79a3c", 3, 15], ["#5b479a", 0, 18], ["#2f7a5a", 2, 14]].forEach(([c, x, w], i) => { b(x, 14 - i * 4, w, 4, c); b(x, 14 - i * 4, w, 1, mix(c, "#ffffff", 0.3)); b(x + w - 2, 15 - i * 4, 2, 2, "#f6f2e6"); }); b(5, 0, 9, 2, "#f6f2e6"); }),
+          banker: () => sprite("banker", 20, 32, (b) => { b(2, 0, 16, 5, "#3fae62"); b(4, 0, 12, 1, "#8fe8a0"); b(2, 5, 16, 1, "#ffe9a8"); b(9, 6, 2, 7, GOLD); b(5, 13, 10, 2, GOLD); b(0, 15, 20, 3, "#a06a4a"); b(2, 18, 3, 14, WOOD); b(15, 18, 3, 14, "#6d4032"); }),
+          sofa: () => sprite("sofa", 58, 26, (b) => {
+            b(4, 0, 50, 16, "#2b7fc4"); b(4, 0, 50, 2, "#6cc0f6"); b(28, 2, 2, 14, "#1f5f9a"); b(6, 13, 46, 8, "#36a9f0"); b(6, 13, 46, 1, "#8fd4ff"); b(28, 13, 2, 8, "#1f5f9a");
+            b(0, 7, 7, 15, "#2f93dc"); b(0, 7, 7, 2, "#8fd4ff"); b(51, 7, 7, 15, "#2577b4"); b(51, 7, 7, 2, "#6cc0f6"); b(3, 22, 4, 4, "#4a2a3a"); b(51, 22, 4, 4, "#4a2a3a");
+            b(10, 5, 9, 9, "#f48cc4"); b(11, 6, 7, 7, "#f7a8d3"); b(41, 6, 8, 8, "#dcf54b");
+          }),
+          cat: () => sprite("cat", 18, 18, (b) => { b(3, 7, 11, 10, "#2a2348"); b(2, 1, 9, 8, "#2a2348"); b(2, 0, 2, 2, "#2a2348"); b(9, 0, 2, 2, "#2a2348"); b(4, 4, 2, 2, "#dcf54b"); b(8, 4, 2, 2, "#dcf54b"); b(6, 6, 1, 1, "#f48cc4"); b(14, 9, 2, 7, "#2a2348"); b(15, 5, 2, 5, "#2a2348"); b(4, 15, 2, 2, "#4a4280"); b(8, 15, 2, 2, "#4a4280"); }),
+          popcorn: () => sprite("popcorn", 14, 18, (b) => { for (const [x, y] of [[1, 3], [4, 1], [8, 0], [10, 3], [6, 3]]) { b(x, y, 4, 4, "#fff6cc"); b(x, y + 3, 4, 1, "#f0c65a"); } for (let i = 0; i < 6; i++) b(1 + i * 2, 6, 2, 12, i % 2 ? "#ffffff" : "#e0344e"); b(1, 6, 12, 1, "#ffffff"); }),
+          floorlamp: () => sprite("floorlamp", 16, 44, (b) => { b(3, 0, 10, 2, "#ffe9a8"); b(2, 2, 12, 5, "#ffd36b"); b(1, 7, 14, 4, "#ffc24a"); b(7, 11, 2, 30, GOLD); b(3, 41, 10, 3, "#b07a2c"); }),
+          projector: () => sprite("projector", 30, 42, (b) => {
+            b.disc(8, 7, 7, "#8f94c8"); b.disc(8, 7, 5, "#3a3368"); b.disc(8, 7, 2, "#8f94c8"); b.disc(23, 6, 6, "#8f94c8"); b.disc(23, 6, 4, "#3a3368"); b.disc(23, 6, 1, "#8f94c8");
+            b(5, 13, 21, 12, "#4a4d92"); b(5, 13, 21, 2, "#7a7ec8"); b(0, 16, 6, 6, "#c9cbe8"); b(0, 17, 1, 4, "#fff6cc"); b(18, 17, 5, 5, "#dcf54b");
+            for (const [x, y] of [[14, 25], [13, 28], [11, 31], [10, 34], [8, 37], [7, 40]]) { b(x, y, 2, 3, "#5a5290"); b(31 - x, y, 2, 3, "#5a5290"); } b(15, 25, 2, 16, "#7a7ec8");
+          }),
+          seat: (head) => sprite("seat" + head, 18, 28, (b) => { // the audience, from behind
+            if (head) { b(5, 2, 8, 9, head); b(5, 2, 8, 1, mix(head, "#ffffff", 0.25)); b(4, 9, 10, 5, lit(head, 0.6)); }
+            b(1, 11, 16, 14, "#a3243c"); b(1, 11, 16, 2, "#e0586e"); b(3, 14, 12, 9, "#8a1f34"); b(0, 17, 2, 8, "#6d1828"); b(16, 17, 2, 8, "#6d1828"); b(3, 25, 3, 3, "#2a1530"); b(12, 25, 3, 3, "#2a1530");
+          }),
+          cart: () => sprite("cart", 30, 22, (b) => { for (const [x, y, c] of [[5, 1, "#f48cc4"], [11, 0, "#dcf54b"], [17, 1, "#36a9f0"], [22, 2, "#9bcb3b"], [8, 3, "#8f8af8"]]) { b(x, y, 5, 5, c); b(x, y, 5, 1, mix(c, "#ffffff", 0.6)); } b(1, 5, 28, 3, "#a9acd8"); b(2, 8, 26, 9, "#6a6cae"); b(2, 8, 26, 1, "#4a4d92"); b(8, 9, 1, 8, "#4a4d92"); b(21, 9, 1, 8, "#4a4d92"); b.disc(8, 18, 3, "#2a2550"); b.disc(8, 18, 1, "#a9acd8"); b.disc(22, 18, 3, "#2a2550"); b.disc(22, 18, 1, "#a9acd8"); }),
+          crate: () => sprite("crate", 22, 22, (b) => { b(0, 0, 22, 22, "#a06a4a"); b(2, 2, 18, 18, "#7a4a38"); for (let i = 0; i < 18; i++) b(2 + i, 2 + i, 3, 1, "#b57a58"); b(0, 0, 22, 2, "#c98f66"); b(0, 20, 22, 2, "#6d4032"); b(0, 0, 2, 22, "#b57a58"); b(20, 0, 2, 22, "#7a4a38"); }),
+          tools: () => sprite("tools", 30, 32, (b) => { // a shovel and a pickaxe, leaning
+            for (let i = 0; i < 22; i++) { b(5 + (i >> 2), 3 + i, 2, 1, "#c08a55"); b(24 - (i >> 1), 4 + i, 2, 1, "#c08a55"); }
+            b(9, 24, 6, 7, "#a9acd8"); b(9, 24, 2, 7, "#d8dcf4"); b(17, 1, 12, 2, "#36a9f0"); b(15, 3, 4, 2, "#36a9f0"); b(27, 3, 3, 4, "#36a9f0"); b(19, 1, 6, 1, "#8fd4ff");
+          }),
+          rubble: () => sprite("rubble", 34, 14, (b) => { for (const [x, y, w, h, c] of [[0, 8, 9, 6, "#5153a6"], [7, 4, 10, 10, "#6a6cc0"], [16, 7, 9, 7, "#4a4c9c"], [24, 9, 10, 5, "#5d5fb4"], [11, 1, 6, 5, "#7a7cc6"]]) { b(x, y, w, h, c); b(x, y, w, 1, mix(c, "#ffffff", 0.3)); } b(13, 7, 3, 3, "#dcf54b"); b(27, 10, 2, 2, "#f48cc4"); }),
+          chest: () => sprite("chest", 28, 24, (b) => { b(1, 0, 26, 9, WOOD); b(1, 0, 26, 2, "#b57a58"); b(3, 9, 22, 3, "#1a1230"); b(1, 12, 26, 12, "#8a5540"); b(1, 12, 26, 1, "#b57a58"); for (const x of [1, 24]) b(x, 0, 3, 24, GOLD); b(12, 10, 4, 6, GOLD); b(13, 12, 2, 2, INK); }),
+          lantern: () => sprite("lantern", 12, 20, (b) => { b(5, 0, 2, 5, "#4a4d92"); b(3, 5, 6, 2, "#6f72bd"); b(2, 7, 8, 9, "#ffd36b"); b(3, 8, 6, 7, "#ffe9a8"); b(5, 10, 2, 4, "#ffffff"); b(2, 7, 1, 9, "#6f72bd"); b(9, 7, 1, 9, "#6f72bd"); b(1, 16, 10, 2, "#6f72bd"); }),
+          streetlamp: (on) => sprite("streetlamp" + on, 16, 62, (b) => { b(7, 14, 3, 46, "#2a2570"); b(7, 14, 1, 46, "#5450b8"); b(5, 58, 7, 4, "#2a2570"); b(4, 17, 9, 2, "#2a2570"); b(3, 3, 11, 11, on ? "#ffd36b" : "#8f9be0"); b(5, 4, 7, 9, on ? "#fff3c4" : "#c4ccf8"); b(2, 2, 13, 2, "#2a2570"); b(4, 0, 9, 2, "#2a2570"); b(3, 3, 1, 11, "#2a2570"); b(13, 3, 1, 11, "#2a2570"); b(3, 13, 11, 1, "#2a2570"); }),
+          crystal: (c, v) => sprite("crystal" + c + v, 26, 34, (b) => { // a cluster of prisms
+            const pr = (x, w, h) => { for (let i = 0; i < h; i++) { const k = Math.min(w, 2 + i * 1.4), o = Math.round((w - k) / 2), W2 = Math.round(k), y = 34 - h + i; b(x + o, y, W2, 1, lit(c, 0.72)); b(x + o, y, Math.ceil(W2 * 0.55), 1, c); b(x + o, y, Math.max(1, Math.round(W2 * 0.2)), 1, mix(c, "#ffffff", 0.7)); } };
+            if (v % 2) { pr(2, 6, 17); pr(17, 6, 22); pr(8, 8, 33); pr(13, 5, 12); } else { pr(17, 7, 30); pr(3, 7, 23); pr(10, 7, 15); }
+          }),
+          tuft: (v) => sprite("tuft" + v, 14, 12, (b) => { const c = ["#f48cc4", "#dcf54b", "#ffffff", "#8f8af8"][v % 4]; for (const [x, h] of [[2, 5], [5, 8], [8, 6], [11, 4]]) b(x, 12 - h, 1, h, "#86b832"); if (v < 4) { b(4, 2, 3, 3, c); b(5, 3, 1, 1, GOLD); b(10, 6, 3, 2, c); } }, false),
+        };
+
+        // ----- What people kept before there was Rasa, newest on top. Rasu reads the label out when one is tapped
+        const RELICS = [
+          ["2007", "2007. The whole museum moved into our pockets.", 12, 21, (b) => { b(0, 0, 12, 21, "#1a1538"); b(1, 2, 10, 16, "#36a9f0"); for (let i = 0; i < 12; i++) b(2 + (i % 3) * 3, 3 + Math.floor(i / 3) * 4, 2, 2, ["#f48cc4", "#dcf54b", "#ffffff", "#9bcb3b", "#8f8af8"][(i * 7) % 5]); b(5, 19, 2, 1, "#8f8af8"); }],
+          ["2001", "2001. Every song you owned, and a wheel to find it.", 14, 22, (b) => { b(0, 0, 14, 22, "#f6f2e6"); b(13, 1, 1, 21, "#c9c0d8"); b(2, 2, 10, 7, "#8fd4ff"); b(3, 3, 5, 1, INK); b(3, 5, 7, 1, INK); b(3, 7, 4, 1, INK); b.disc(7, 15, 5, "#c9c0d8"); b.disc(7, 15, 2, "#f6f2e6"); }],
+          ["1982", "1982. It skipped if you breathed on it.", 21, 21, (b) => { b.disc(10, 10, 10, "#d8dcf4"); for (let i = 0; i < 9; i++) { b(11 + i, 9 - i, 2, 1, "#f48cc4"); b(12 + i, 10 - i, 1, 1, "#dcf54b"); b(8 - i, 11 + i, 2, 1, "#36a9f0"); b(7 - i, 11 + i, 1, 1, "#9bcb3b"); } b.disc(10, 10, 3, "#a9acd8"); b.disc(10, 10, 1, INK); }],
+          ["1976", "1976. Be kind, rewind.", 28, 17, (b) => { b(0, 0, 28, 17, "#2a2348"); b(0, 0, 28, 1, "#5a5290"); b(3, 3, 22, 8, "#f6f2e6"); b(5, 5, 6, 5, "#1a1538"); b(17, 5, 6, 5, "#1a1538"); b.disc(8, 7, 2, "#c9cbe8"); b.disc(20, 7, 2, "#c9cbe8"); b(12, 5, 4, 1, "#e0344e"); b(12, 7, 4, 1, "#e0344e"); b(3, 13, 22, 2, "#3a3368"); }],
+          ["1963", "1963. You fixed it with a pencil.", 26, 17, (b) => { b(0, 0, 26, 17, "#f48cc4"); b(0, 0, 26, 1, "#ffc4e2"); b(3, 2, 20, 9, "#f6f2e6"); b(3, 2, 20, 2, "#dcf54b"); b(6, 5, 14, 5, "#3a2a5a"); b.disc(8, 7, 2, "#ffffff"); b.disc(17, 7, 2, "#ffffff"); b(8, 7, 1, 1, INK); b(17, 7, 1, 1, INK); b(6, 13, 14, 4, "#c8609a"); b(8, 15, 2, 1, INK); b(16, 15, 2, 1, INK); }],
+          ["1948", "1948. Halfway through, you got up and turned it over.", 25, 25, (b) => { b.disc(12, 12, 12, "#1a1538"); b.disc(12, 12, 10, "#2f2858"); b.disc(12, 12, 9, "#1a1538"); b.disc(12, 12, 7, "#2f2858"); b.disc(12, 12, 6, "#1a1538"); b.disc(12, 12, 4, "#f48cc4"); b.disc(12, 12, 1, "#ffffff"); b(5, 4, 3, 1, "#6a62a8"); b(4, 5, 2, 1, "#6a62a8"); }],
+          ["1920", "1920. A stranger's voice came out of the furniture.", 26, 24, (b) => { b(3, 0, 20, 3, "#a06a4a"); b(0, 3, 26, 19, WOOD); b(1, 3, 24, 1, "#b57a58"); b(3, 5, 12, 11, "#e8c890"); for (let i = 0; i < 4; i++) b(3, 7 + i * 3, 12, 1, "#8a5540"); b(17, 6, 7, 6, "#ffe9a8"); b(20, 7, 1, 4, "#e0344e"); b.disc(18, 17, 1, GOLD); b.disc(22, 17, 1, GOLD); b(2, 22, 4, 2, "#4a2a3a"); b(20, 22, 4, 2, "#4a2a3a"); }],
+          ["1896", "1896. A train pulled in, and they say the front row ducked.", 25, 25, (b) => { b.disc(12, 12, 12, "#a9acd8"); b.disc(12, 12, 11, "#8184bd"); for (let i = 0; i < 5; i++) { const a = (i * Math.PI * 2) / 5 - 1.57; b.disc(12 + Math.cos(a) * 7, 12 + Math.sin(a) * 7, 2.6, "#2a2550"); } b.disc(12, 12, 2, "#e8eaff"); b(12, 12, 1, 1, INK); }],
+          ["1887", "1887. The gramophone and Sherlock Holmes arrived the same year.", 24, 26, (b) => { for (let i = 0; i < 11; i++) b(3 + i, 1 + Math.floor(i * 0.5), 2, 13 - i, i < 2 ? "#ffe9a8" : i % 3 ? GOLD : "#d9a03c"); b(2, 2, 2, 11, "#fff3c4"); b(14, 6, 2, 9, "#b07a2c"); b(6, 15, 15, 2, "#1a1538"); b(4, 17, 19, 7, WOOD); b(4, 17, 19, 1, "#b57a58"); b(6, 19, 15, 3, "#6d4032"); b(3, 24, 21, 2, "#4a2a3a"); }],
+          ["1877", "1877. The first words ever played back: “Mary had a little lamb.”", 26, 15, (b) => { b(0, 2, 26, 11, "#a0643c"); for (let i = 0; i < 11; i++) b(3 + i * 2, 2, 1, 11, "#7a4528"); b(3, 3, 20, 2, "#d09060"); b(0, 1, 3, 13, "#e8c890"); b(23, 1, 3, 13, "#c89a68"); b(1, 5, 1, 5, INK); }],
+          ["1455", "1455. Gutenberg printed a book. Then he printed it again.", 20, 24, (b) => { b(0, 0, 20, 24, "#7a2438"); b(0, 0, 3, 24, "#5a1828"); b(18, 1, 2, 22, "#e8d8b0"); b(5, 2, 11, 20, "#943048"); b(9, 6, 3, 11, GOLD); b(6, 9, 9, 3, GOLD); for (const [x, y] of [[5, 2], [14, 2], [5, 20], [14, 20]]) b(x, y, 2, 2, GOLD); b(16, 10, 4, 3, "#b07a2c"); }],
+          ["200BC", "About 2,000 years old. The Natya Shastra, the book that gave rasa its name.", 29, 17, (b) => { for (let i = 0; i < 4; i++) { const y = i * 4 + (i % 2), x = i % 2; b(x, y, 28, 4, i % 2 ? "#d8b070" : "#e8c890"); b(x, y + 3, 28, 1, "#a07840"); for (let k = 0; k < 9; k++) if (k !== 3 && k !== 6) b(x + 1 + k * 3, y + 1, 2, 1, "#6d4032"); } b(10, 0, 1, 17, "#c8283f"); b(19, 0, 1, 17, "#c8283f"); }],
+          ["2100BC", "About 4,000 years old. Gilgamesh. Spoiler: nobody lives forever.", 18, 23, (b) => { b(1, 0, 16, 23, "#c89468"); b(0, 2, 18, 19, "#c89468"); b(1, 1, 2, 20, "#e4b488"); b(15, 2, 2, 19, "#a07048"); for (let j = 0; j < 6; j++) for (let i = 0; i < 4; i++) if (h2(i, j, 5) > 0.12) { b(3 + i * 3 + (j % 2), 3 + j * 3, 2, 1, "#5a3524"); if (h2(i, j, 6) > 0.4) b(3 + i * 3 + (j % 2), 4 + j * 3, 1, 1, "#5a3524"); } }],
+          ["38000BC", "About 40,000 years old. A vulture's wing bone, and somebody played a tune on it.", 29, 9, (b) => { b(1, 2, 27, 5, "#e8dcc0"); b(1, 2, 27, 1, "#fffaf0"); b(1, 6, 27, 1, "#b8a88a"); b(0, 1, 3, 7, "#e8dcc0"); b(26, 2, 3, 6, "#d8c8a4"); for (let i = 0; i < 5; i++) b(5 + i * 4, 3, 2, 2, "#5a3524"); }],
+        ];
+        const relic = ([year, , w, h, paint]) => sprite("relic" + year, w, h, paint);
+        const plate = (year) => sprite("plate" + year, wideText(year) + 3, 9, (b) => { const w = wideText(year) + 3; b(0, 0, w, 9, "#e0b04a"); b(0, 0, w, 1, "#ffe9a8"); b(0, 8, w, 1, "#a87828"); b.num(2, 2, year, INK); });
+
+        // ----- The oldest wall: hands and animals
+        const HAND = [".........##...........", ".........##..##.......", "....##...##..##.......", "....##...##..##.......", "....###..##..##...##..", ".....##..##..##...##..", ".....##..##..##..###..", ".....###.##.###..##...", "......##.##.##..###...", "......##########.##...", "......#############...", "##....############....", "###...############....", ".###.#############....", "..################....", "...##############.....", "....#############.....", ".....###########......", "......#########.......", ".......#######........", ".......######.........", ".......######........."];
+        const BISON = ["..............######..........", "...........###########........", ".......#################......", "..#..#####################....", ".##.########################..", "..###########################.", ".############################.", ".########.###################.", "..######...###################", "..#####....######..#########.#", "...###.....#####....#######..#", "...##......####......#####...#", "............##........####....", "............##........#..#....", "............##.......##..#....", "............#........#...#....", "...........##.......##..##...."];
+        const DEER = ["#..#....#..#......", "##.#...#.##.......", ".###..###.........", "...#..#...........", "...####...........", "..######..........", ".#######..........", "...######.........", "...##############.", "....#############.", "....#############.", "....############.#", "....##.....####...", "....##......##....", "....#.......#.....", "....#.......#.....", "...##......##....."];
+        // A hand held to the rock while colour is blown over it: the hand itself stays bare
+        const stencil = (c, flip = 0) => sprite("hand" + c + flip, 40, 40, (b) => {
+          const bare = (x, y) => HAND[y - 9]?.[flip ? 30 - x : x - 9] === "#";
+          for (let y = 0; y < 40; y++) for (let x = 0; x < 40; x++) {
+            const d = Math.hypot(x - 20, y - 20);
+            if (!bare(x, y) && h2(x, y, flip + 3) > (d - 12.5) / 7) b(x, y, 1, 1, lit(c, 0.84 + h2(x, y, 4) * 0.3));
+          }
+        }, false);
+        const beast = (rows, c, flip) => sprite("beast" + rows.length + rows[0].length + c + flip, rows[0].length, rows.length, (b) => rows.forEach((row, y) => [...row].forEach((ch, x) => ch === "#" && h2(x, y, 8) > 0.08 && b(flip ? row.length - 1 - x : x, y, 1, 1, lit(c, 0.8 + h2(x, y, 9) * 0.35)))), false);
+
+        // ----- The map: what's in front (rock and floors), what's behind it (walls), and everything standing in it
+        const ROWS = 16; // a chunk is a strip of the page this many blocks tall
+        let W = 0, H = 0, T = 3, B = 48, cols = 0, rows = 0, ox = 0, ground = 0, n0 = 0, n1 = 0;
+        let zones = [], front = [], back = [], faces = new Map(), ore = new Map(), props = [], lamps = [], marks = [], spots = [], lives = [], chunks = [], light;
+        const cracks = new Map();
+        const at = (x, y) => y * cols + x, pickV = (x, y, n = 3) => Math.floor(h2(x, y, 77) * n);
+        const block = (t, o) => ({ t, ...o });
+        const STRATA = [ // the layers of rock, and how far down each one reaches
+          [0.12, block((v) => TEX.stone("#a86f8f", v))], [0.36, block((v) => TEX.stone("#7a7cc6", v))],
+          [0.68, block((v) => TEX.slab("#5153a6", v))], [9, block((v) => TEX.slab("#37358a", v))],
+        ];
+        const GRASS = block(TEX.grass), DIRT = block(TEX.dirt), BED = block(TEX.bed, { hard: true });
+        const planks = (c) => block((v) => TEX.planks(c, v)), wall = (t) => block(t, { wall: true });
+
+        // How each room is done up: its wall, its floor, the light of its lamps, and what stands along the floor from the
+        // left and from the right. A shelf of your own gets walls in its colour and its icon as a mural
+        const ROOMS = {
+          music: { wall: wall(() => TEX.foam("#642d66")), floor: planks("#8a5540"), lamp: [1, 0.62, 0.9], left: ["speaker", "gramophone", "plant"], right: ["speaker", "tomes", "plant"] },
+          book: { wall: block((v) => TEX.books(v), { wall: true, many: 7 }), floor: planks("#a06a4a"), lamp: [1, 0.86, 0.56], left: ["armchair", "banker", "tomes"], right: ["globe", "lectern", "plant"] },
+          series: { wall: wall(() => TEX.retro("#234f8c")), floor: block(() => TEX.carpet("#2b7fc4", "#dcf54b")), lamp: [0.8, 0.88, 1], left: ["sofa", "popcorn", "cat"], right: ["floorlamp", "plant", "tomes"] },
+          movie: { wall: wall(() => TEX.curtain("#8a1f3c")), floor: block(() => TEX.carpet("#a3243c", "#f0c65a")), lamp: [1, 0.84, 0.6], left: ["seat:#33211c", "seat:", "seat:#c79a3c", "seat:#7a4f2a", "seat:"], right: ["projector", "popcorn"] },
+          soon: { wall: null, floor: null, lamp: [1, 0.8, 0.5], left: ["cart"], right: ["lantern"] },
+          empty: { wall: wall((v) => TEX.sbrick("#3f3f7c", v)), floor: planks("#8a5540"), lamp: [1, 0.86, 0.6], left: ["chest"], right: ["plant"] },
+          own: (c) => ({ wall: wall(() => TEX.argyle(css2hex(mix(c, INK, 0.7)))), floor: planks(css2hex(mix(c, "#6d4032", 0.62))), lamp: mix(c, "#ffffff", 0.6).map((v) => v / 255), left: ["plant", "tomes"], right: ["chest", "plant"] }),
+        };
+        const css2hex = (c) => "#" + rgb(c).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
+        const thing = (name) => { const [n, arg] = name.split(":"); return arg === undefined ? THING[n]() : THING[n](arg); };
+
+        const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }; };
+        const col = (px) => (px - ox) / B, row = (py) => py / B;
+
+        function measure() {
+          W = document.documentElement.clientWidth;
+          H = document.body.offsetHeight;
+          B = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--b"));
+          T = B / S;
+          // Rooms are a little wider than the page's content, but always leave some rock at the sides
+          const wrap = $("main").offsetWidth, n = Math.min(Math.ceil((wrap + 24) / B), Math.floor((W - 24) / B));
+          const left = Math.round(W / 2 - (n * B) / 2);
+          n0 = Math.ceil(left / B);
+          n1 = n0 + n;
+          ox = left - n0 * B;
+          cols = Math.ceil((W - ox) / B);
+          rows = Math.ceil(H / B);
+          ground = Math.floor(row(box($(".toolbar")).y - 4)) - 1; // the grass runs just above the toolbar
+          zones = [...document.querySelectorAll(".room, .soon, .empty")].map((el) => {
+            const r = box(el), k = el.dataset.room || el.className.split(" ")[0];
+            const z = { k, y0: Math.floor(row(r.y - 6)), y1: Math.ceil(row(r.y + r.h - 10)), look: ROOMS[k] || ROOMS.own(CATS[k]?.color || "#8F8AF8"), c: CATS[k]?.color };
+            if (k === "empty") { z.y0--; z.y1 += 2; } // it fills the room, so its furniture stands under it
+            const last = [...el.querySelectorAll(".card, .frame")].pop();
+            if (last) { // the wall left over beside the last card, where the room's showpiece goes
+              z.fx = Math.ceil(col(last.offsetLeft + last.offsetWidth + 14));
+              z.fy = Math.floor(row(last.offsetTop));
+            }
+            return z;
+          });
+          const fb = box($("#feedback")), ab = box($("#about")), deep = box($("#deep"));
+          zones.push({ k: "fb", y0: Math.floor(row(fb.y)) - 3, y1: Math.ceil(row(fb.y + fb.h + 12)), top: fb.y });
+          zones.push({ k: "about", y0: Math.floor(row(ab.y)) - 2, y1: Math.ceil(row(ab.y + ab.h + 12)) + 1 });
+          zones.push({ k: "deep", y0: Math.floor(row(deep.y)), y1: Math.ceil(row(deep.y + deep.h)), box: deep });
+        }
+
+        // ----- Building it
+        const seed = () => [...curator.user].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) % 99991, 7); // nobody's rock is the same
+        let salt = 0;
+        const rnd = (x, y = 0, s = 0) => h2(x + salt, y, s);
+        const isRock = (x, y) => x >= 0 && y > ground && x < cols && y < rows && !!front[at(x, y)] && !front[at(x, y)].hard && !taken.has(at(x, y));
+        let taken = new Set();
+        const seen = (x, w = 1) => ox + x * B > -B * 0.3 && ox + (x + w) * B < W + B * 0.3; // fully on screen, near enough
+        const fits = (x, y, w, h) => { if (!seen(x, w)) return false; for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (!isRock(x + i, y + j)) return false; return true; };
+        const carve = (x, y, w, h, b) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (j < rows) { const k = at(i, j); front[k] = undefined; if (b) back[k] = b; } };
+        const lamp = (x, y, c, k = 1) => lamps.push({ x, y, c, k }); // x and y in blocks
+        const put = (cv, x, y, o = {}) => { const p = { cv, x: Math.round(x), y: Math.round(y - cv.height + 1), ...o }; props.push(p); return p; }; // stands on y, in dots
+        const live = (x, y, w, h, draw) => lives.push({ x: Math.round(x), y: Math.round(y), w, h, draw });
+
+        function build() {
+          salt = seed();
+          front = new Array(cols * rows); back = new Array(cols * rows);
+          faces = new Map(); ore = new Map(); taken = new Set();
+          props = []; lamps = []; marks = []; spots = []; lives = [];
+          for (let x = 0; x < cols; x++) for (let y = ground; y < rows; y++) {
+            const d = (y - ground + noise(x / 3 + salt, y / 3, 5) * 5 - 2.5) / (rows - ground);
+            const f = y === ground ? GRASS : y < ground + 2 + rnd(x, 0, 9) * 1.7 ? DIRT : y > rows - 2 - rnd(x, 1, 9) * 1.5 ? BED : STRATA.find(([to]) => d < to)[1];
+            front[at(x, y)] = f;
+            back[at(x, y)] = f === GRASS ? DIRT : f;
+          }
+          // Words that lie straight on the rock keep it clear of gems and finds
+          for (const el of document.querySelectorAll(".toolbar, .stats span, .hint")) {
+            const r = box(el);
+            if (r.h) for (let y = Math.floor(row(r.y - 2)); y < row(r.y + r.h + 2); y++) for (let x = Math.floor(col(r.x)); x < col(r.x + r.w); x++) taken.add(at(x, y));
+          }
+          zones.forEach((z, i) => (DIGS[z.k] || digRoom)(z, i));
+          shafts();
+          buryRelics();
+          buryGems();
+          caves();
+          surface();
+          hide();
+          props.sort((a, b) => (a.z || 0) - (b.z || 0));
+        }
+
+        // Where Lupin can stand in each room: how far up behind its first piece of furniture, and what Holmes says about it
+        const HIDES = {
+          music: [15, "He likes his alibis loud. Try the Listening Room."], book: [9, "Count the hats in the Reading Room. Watson only owns one."],
+          series: [4, "Someone in the Binge Lounge is behind on his episodes. And behind the sofa."], movie: [6, "Someone in the Screening Room hasn't taken off his hat."],
+        };
+        function digRoom(z) {
+          const { look } = z, w = n1 - n0;
+          carve(n0, z.y0, w, z.y1 - z.y0, look.wall);
+          for (let x = n0; x < n1; x++) if (look.floor) { front[at(x, z.y1)] = look.floor; taken.add(at(x, z.y1)); }
+          const floor = z.y1 * S, wide = w > 14;
+          // Ceiling lamps, clear of the room's sign on wide screens
+          for (const f of wide ? [0.5, 0.74] : [0.24, 0.8]) {
+            const x = n0 + Math.floor(w * f);
+            if (wide) put(THING.lantern(), x * S + 2, z.y0 * S + 20);
+            lamp(x, z.y0, look.lamp, 0.95);
+          }
+          const show = z.fx && n1 - z.fx >= 5 ? z.fx : n1; // is there wall enough for a showpiece?
+          // Furniture: from both walls toward the middle, while there's room
+          let l = n0 * S + 5, r = (show < n1 ? show * S - 4 : n1 * S - 5);
+          const L = [...look.left], R = show < n1 ? [] : [...look.right];
+          while (L.length || R.length) for (const side of [L, R]) {
+            const cv = side.length && thing(side.shift());
+            if (!cv || r - l < cv.width + 8) continue;
+            const x = side === L ? l : r - cv.width;
+            put(cv, x, floor, { z: 2 });
+            if (HIDES[z.k] && !spots.some((s) => s.k === z.k)) spots.push({ k: z.k, x: x + (cv.width - 22) / 2, y: floor - HIDES[z.k][0], z: 1.5, say: HIDES[z.k][1] });
+            if (side === L) l += cv.width + 5; else r -= cv.width + 5;
+          }
+          lamp(n0 + 3, z.y1 - 1, look.lamp, 0.6);
+          lamp(n1 - 4, z.y1 - 1, look.lamp, 0.6);
+          if (show < n1) (SHOWS[z.k] || SHOWS.own)(show, z.fy, n1 - show, z.y1 - z.fy, z);
+        }
+
+        // The showpiece on the free part of a room's wall. x, y, w and h in blocks; it stands on the floor, y + h
+        const SHOWS = {
+          music(x, y, w, h) {
+            const bars = Math.min(9, w - 4), bx = x + (w - bars) / 2, top = 6, by = y + h - top - 1;
+            live(bx * S, by * S, bars * S, top * S, (g, t) => { // an equaliser built out of lit blocks
+              for (let i = 0; i < bars; i++) {
+                const up = Math.max(1, Math.round((0.5 + 0.5 * Math.sin(t * (2.1 + (i % 3) * 0.7) + i * 1.9)) * (0.6 + 0.4 * Math.sin(t * 1.3 + i)) * top * 2));
+                for (let j = 0; j < top * 2; j++) { g.fillStyle = css(j < up ? (j > 8 ? "#dcf54b" : j > 4 ? "#8f8af8" : "#f48cc4") : "#4d2350"); g.fillRect(i * S + 1, (top * 2 - 1 - j) * 8 + 1, 14, 6); if (j < up) { g.fillStyle = "rgba(255,255,255,.35)"; g.fillRect(i * S + 1, (top * 2 - 1 - j) * 8 + 1, 14, 1); } }
+              }
+            });
+            for (const s of [0, 1]) { const sx = s ? (x + w) * S - 32 : x * S + 5; put(THING.speaker(), sx, (y + h) * S, { z: 2 }); put(THING.speaker(), sx, (y + h) * S - 41, { z: 2 }); }
+            for (let i = 0; i < bars; i++) faces.set(at(Math.round(bx) + i, y + h - 1), TEX.note());
+            lamp(x + w / 2, by + 3, [1, 0.55, 0.95], 0.85);
+          },
+          book(x, y, w, h) {
+            const fx = x + Math.floor((w - 5) / 2), fy = y + h - 5;
+            for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) if (j < 2 || i === 0 || i === 4) faces.set(at(fx + i, fy + j), j === 0 ? TEX.ledge("#c9a58a") : TEX.brick("#8a3a4a", "#c08a80", i));
+            for (let j = 2; j < 5; j++) for (let i = 1; i < 4; i++) faces.set(at(fx + i, fy + j), TEX.brick("#3a1c30", "#2a1226", i));
+            live((fx + 1) * S, (fy + 2) * S, 48, 48, fire);
+            lamp(fx + 2, fy + 3, [1, 0.62, 0.3], 1);
+            put(THING.globe(), fx * S + 6, fy * S, { z: 2 }); put(THING.tomes(), fx * S + 44, fy * S, { z: 2 });
+            if (w > 9) { put(THING.lectern(), (fx + 5) * S + 14, (y + h) * S, { z: 2 }); if (fx - x > 2) put(THING.plant(), fx * S - 26, (y + h) * S, { z: 2 }); }
+          },
+          series(x, y, w, h) {
+            const tw = Math.min(8, w - 2), th = Math.min(5, h - 3), tx = x + (w - tw) / 2, ty = y + h - th - 1;
+            put(sprite("set" + tw + th, tw * S, th * S + 14, (b) => { b(0, 0, tw * S, th * S, "#2a2550"); b(0, 0, tw * S, 2, "#5a5290"); b(5, 5, tw * S - 26, th * S - 10, INK); for (let i = 0; i < 3; i++) b.disc(tw * S - 11, 14 + i * 14, 4, i ? "#8f94c8" : "#dcf54b"); for (let i = 0; i < 4; i++) b(tw * S - 16, th * S - 18 + i * 3, 11, 1, "#5a5290"); b(8, th * S, 6, 14, WOOD); b(tw * S - 14, th * S, 6, 14, WOOD); }), tx * S, (y + h) * S, { z: 2 });
+            put(sprite("antenna", 40, 16, (b) => { for (let i = 0; i < 15; i++) { b(19 - i, 15 - i, 2, 1, "#c9cbe8"); b(20 + i, 15 - i, 2, 1, "#c9cbe8"); } b(3, 0, 3, 3, "#f48cc4"); b(35, 0, 3, 3, "#f48cc4"); }), (tx + tw / 2) * S - 20, ty * S + 4, { z: 1 });
+            live(tx * S + 7, ty * S + 7, tw * S - 28, th * S - 12, chase);
+            lamp(tx + tw / 2 - 1, ty + 2, [0.55, 0.8, 1], 0.95);
+            if (w > 10) { put(THING.floorlamp(), x * S + 6, (y + h) * S, { z: 2 }); put(THING.plant(), (x + w) * S - 24, (y + h) * S, { z: 2 }); }
+          },
+          movie(x, y, w, h) {
+            const sw = Math.min(9, w - 2), sh = Math.min(5, h - 3), sx = x + (w - sw) / 2, sy = y + h - sh - 3;
+            put(sprite("screen" + sw + sh, sw * S, sh * S, (b) => { b(0, 0, sw * S, sh * S, GOLD); b(0, 0, sw * S, 1, "#fff3c4"); b(3, 3, sw * S - 6, sh * S - 6, INK); }), sx * S, (sy + sh) * S, { z: 1 });
+            live(sx * S + 5, sy * S + 5, sw * S - 8, sh * S - 8, film);
+            lamp(sx + sw / 2, sy + 2, [1, 0.95, 0.75], 1);
+            const seats = Math.floor((w * S - 8) / 21);
+            for (let i = 0; i < seats; i++) put(THING.seat(["", "#33211c", "#c79a3c", "", "#7a4f2a", "#4a2a3a"][Math.floor(rnd(i, 3, 6) * 6)]), x * S + 6 + i * 21, (y + h) * S, { z: 3 });
+          },
+          own(x, y, w, h, z) { // the shelf's own icon, painted on the wall in big dots
+            const m = Math.min(6, w - 2, h - 3), icon = canvas(S, S), g = icon.getContext("2d");
+            g.font = "13px 'Space Grotesk', system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#14105a";
+            g.fillText(own[z.k]?.icon || "⭐", 8, 9);
+            put(sprite("mural" + z.k + (own[z.k]?.icon || "") + z.c + m, m * S, m * S, (b, c) => { b(0, 0, m * S, m * S, WOOD); b(0, 0, m * S, 1, "#b57a58"); b(3, 3, m * S - 6, m * S - 6, mix(z.c, "#ffffff", 0.55)); c.imageSmoothingEnabled = false; c.drawImage(icon, 5, 5, m * S - 10, m * S - 10); }), (x + (w - m) / 2) * S, (y + h - 2) * S, { z: 1 });
+            lamp(x + w / 2, y + 1, z.look.lamp, 0.9);
+            put(THING.plant(), x * S + 6, (y + h) * S, { z: 2 }); put(THING.chest(), (x + w) * S - 36, (y + h) * S, { z: 2 });
+          },
+        };
+
+        const DIGS = {
+          soon(z) { // still being dug: props of timber, rails and a cart of gems
+            carve(n0, z.y0, n1 - n0, z.y1 - z.y0);
+            for (let x = n0; x < n1; x++) { faces.set(at(x, z.y1 - 1), TEX.rail()); if ((x - n0) % 5 === 2) for (let y = z.y0; y < z.y1; y++) faces.set(at(x, y), TEX.beam(WOOD)); }
+            const w = n1 - n0, floor = z.y1 * S - 3;
+            for (let x = n0 + 4, i = 0; x < n1 - 1; x += 5, i++) if (w > 14 || i === 1) { put(THING.lantern(), x * S + 2, z.y0 * S + 20, { z: 1 }); lamp(x, z.y0 + 1, [1, 0.78, 0.46], 0.95); }
+            if (w > 14) { put(THING.crate(), (n0 + 8) * S, floor, { z: 2 }); put(THING.crate(), (n0 + 8) * S + 15, floor - 22, { z: 1 }); put(THING.crate(), (n0 + 9) * S + 10, floor, { z: 2 }); put(THING.tools(), (n0 + 13) * S, floor, { z: 2 }); put(THING.rubble(), (n0 + 16) * S, floor, { z: 2 }); }
+            put(THING.rubble(), n1 * S - 38, floor, { z: 2 });
+            const p = put(THING.cart(), (n1 - (w > 14 ? 5 : 5)) * S - 12, floor, { z: 3 });
+            spots.push({ x: p.x + 6, y: p.y + 20, z: 2.5, say: "He's taken the cart. He never pays for a ride." });
+          },
+          fb(z) { // one lamp for every switch in the panel; it lights when the switch is on
+            carve(n0, z.y0, n1 - n0, z.y1 - z.y0, wall((v) => TEX.sbrick("#3f3f86", v)));
+            const w = n1 - n0, step = w / FEELINGS.length, y = z.y0 + 1, on = fbOn(), wire = Math.round(z.top / T);
+            FEELINGS.forEach((f, i) => {
+              const x = Math.round(n0 + step * (i + 0.5) - 0.5), lit1 = on.includes(f.key), c = f.c;
+              faces.set(at(x, y), TEX.lamp(c, lit1 ? 1 : 0));
+              props.push({ x: x * S + 7, y: (y + 1) * S, wire: wire - (y + 1) * S, c: lit1 ? c : "#5a2a4a", cv: { width: 2, height: 1 } });
+              if (lit1) lamp(x, y, rgb(c).map((v) => 0.25 + (v / 255) * 0.75), 1);
+            });
+            lamp(n0 + 1, z.y1 - 1, [0.7, 0.6, 1], 0.5); lamp(n1 - 2, z.y1 - 1, [0.7, 0.6, 1], 0.5); lamp(n0 + w / 2, z.y0, [0.8, 0.7, 1], 0.45);
+          },
+          about(z) { // a cavern full of crystals
+            carve(n0, z.y0, n1 - n0, z.y1 - z.y0);
+            for (let x = n0; x < n1; x++) { if (rnd(x, 5, 1) < 0.45) carve(x, z.y0 - 1, 1, 1); if (rnd(x, 6, 1) < 0.3) front[at(x, z.y0)] = back[at(x, z.y0)]; }
+            const CC = ["#f48cc4", "#36a9f0", "#dcf54b", "#9bcb3b", "#8f8af8"], many = Math.max(3, Math.round((n1 - n0) / 4));
+            for (let i = 0; i < many; i++) {
+              const x = n0 + Math.floor(((i + 0.2 + rnd(i, 1, 4) * 0.5) * (n1 - n0)) / many), c = CC[(i + Math.floor(salt)) % 5];
+              put(THING.crystal(c, i), x * S, z.y1 * S, { z: 2, glow: c });
+              lamp(x, z.y1 - 1, rgb(c).map((v) => v / 255), 0.75);
+              if (i % 2 === 0) { const X = n0 + Math.floor(((i + 0.6) * (n1 - n0)) / many); props.push({ cv: THING.crystal(CC[(i + 3) % 5], i + 1), x: X * S, y: z.y0 * S - 4, flip: true, z: 2, glow: CC[(i + 3) % 5] }); lamp(X, z.y0, rgb(CC[(i + 3) % 5]).map((v) => v / 255), 0.6); }
+            }
+            const p = props.findLast((q) => q.glow && !q.flip && q.x > n0 * S);
+            spots.push({ x: p.x + 10, y: z.y1 * S, z: 1.5, say: "Among the crystals. Naturally." });
+          },
+          deep(z) { // the first museum was a cave wall
+            const ochre = wall((v) => TEX.ochre(v));
+            carve(n0, z.y0, n1 - n0, z.y1 - z.y0, ochre);
+            for (let x = n0 + 1; x < n1 - 1; x++) if (rnd(x, 8, 1) < 0.5) carve(x, z.y0 - 1, 1, 1, ochre);
+            const big = (cv, k = 2) => { const c = canvas(cv.width * k, cv.height * k), g = c.getContext("2d"); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, c.width, c.height); return c; };
+            const sign = box($(".deep-in")), X0 = n0 * S, X1 = n1 * S, sx0 = (sign.x - ox) / T, sx1 = (sign.x + sign.w - ox) / T, top = z.y0 * S, base = z.y1 * S, tall = sign.y / T - top; // all in dots
+            const mine = myHand(), side = sx0 - X0 > 90, RED = "#a83a24", DARK = "#4a1c1e", GOLDEN = "#e0a03c";
+            const paint = (cv, x, y) => put(cv, x, y + cv.height, { z: 0.5 });
+            if (side) { // a wide wall: animals and hands to the left and right of the label
+              paint(big(beast(BISON, RED)), X0 + 18, top + 16); paint(big(beast(DEER, DARK, 1)), X1 - 60, top + 14);
+              for (const [f, y, c, flip] of [[0.05, 62, DARK, 0], [0.4, 70, RED, 1], [0.74, 58, GOLDEN, 0]]) paint(stencil(c, flip), X0 + f * (sx0 - X0 - 30), top + y);
+              for (const [f, y, c, flip] of [[0.42, 66, GOLDEN, 1], [0.74, 58, RED, 0]]) paint(stencil(c, flip), sx1 + 4 + f * (X1 - sx1 - 40), top + y);
+              z.hand = { x: sx1 + 6, y: top + 60 };
+            } else { // a narrow one: above it
+              paint(big(beast(BISON, RED)), X0 + 6, top + 8); paint(big(beast(DEER, DARK, 1)), X1 - 44, top + 6);
+              for (const [f, y, c, flip] of [[0, 46, DARK, 0], [0.31, 54, GOLDEN, 1]]) paint(stencil(c, flip), X0 + 2 + f * (X1 - X0 - 40), top + Math.min(y, tall - 44));
+              z.hand = { x: X0 + 0.68 * (X1 - X0 - 40), y: top + Math.min(50, tall - 44) };
+            }
+            if (mine) paint(stencil(mine.c, mine.f), z.hand.x, z.hand.y);
+            const fx = side ? X1 - 40 : X1 - 34;
+            live(fx, base - 32, 32, 32, (g, t) => fire(g, t, 32, 32));
+            for (const x of [n0 + 2, n0 + (n1 - n0) / 2, n1 - 2]) lamp(x, z.y0 + 1, [1, 0.8, 0.56], 0.8);
+            lamp((fx + 16) / S, z.y1 - 2, [1, 0.7, 0.4], 1);
+          },
+        };
+
+        // Ladders from each room down to the next
+        function shafts() {
+          zones.forEach((z, i) => {
+            const next = zones[i + 1];
+            if (!next || next.k === "deep") return;
+            const x = i % 2 ? n0 + 1 : n1 - 2;
+            for (let y = z.y1; y < next.y0; y++) { carve(x, y, 1, 1); faces.set(at(x, y), TEX.ladder()); }
+          });
+        }
+
+        // Every card leaves a gem of its shelf's colour in the rock around its room; five stars leave a bigger one
+        function buryGems() {
+          for (const z of zones) for (const card of vault.filter((c) => c.category === z.k).slice(-60)) {
+            for (let i = 0; i < 60; i++) {
+              const up = rnd(card.id, i, 21) < 0.5, side = rnd(card.id, i, 22) < 0.4;
+              const x = Math.floor(rnd(card.id, i, 23) * cols), y = side ? z.y0 + Math.floor(rnd(card.id, i, 24) * (z.y1 - z.y0)) : up ? z.y0 - 1 - Math.floor(rnd(card.id, i, 25) * 3) : z.y1 + 1 + Math.floor(rnd(card.id, i, 26) * 3);
+              if (!fits(x, y, 1, 1)) continue;
+              ore.set(at(x, y), { card, c: z.c });
+              taken.add(at(x, y));
+              break;
+            }
+          }
+        }
+
+        // Old media lie in little niches, in order: the deeper, the older
+        function buryRelics() {
+          const slots = [], was = new Set(taken), hold = (x, y) => { for (let a = -1; a < 3; a++) for (let b = -1; b < 3; b++) taken.add(at(x + a, y + b)); };
+          const end = zones[zones.length - 1].y0 - 3; // nothing is older than the painted wall
+          for (let y = ground + 2; y <= end; y++) for (let q = 0, from = Math.floor(rnd(y, 1, 31) * cols); q < cols; q++) { // everywhere one fits, from the top down
+            const x = (from + q) % cols;
+            if (fits(x, y, 2, 3)) { slots.push([x, y]); hold(x, y); }
+          }
+          taken = was;
+          const spare = [9, 3, 6, 1, 4, 12, 2, 5, 0, 7, 10, 8, 13, 11].slice(0, Math.max(0, RELICS.length - slots.length)); // the ones to leave out when there's no room for all
+          const some = RELICS.filter((r, i) => !spare.includes(i));
+          some.forEach((r, i) => {
+            const cv = relic(r), [x, y] = slots[Math.floor(((i + 0.5) / some.length) * slots.length)], tag = plate(r[0]);
+            carve(x, y, 2, 2);
+            hold(x, y);
+            put(cv, (x + 1) * S - cv.width / 2, (y + 2) * S - Math.min(10, 2 * S - cv.height), { z: 1, relic: r });
+            put(tag, (x + 1) * S - tag.width / 2, (y + 2) * S - 1, { z: 4 });
+            lamp(x + 0.5, y, [1, 0.85, 0.6], 0.6);
+          });
+        }
+
+        // Pockets of crystals wherever there's still room
+        function caves() {
+          const many = Math.round((cols * (rows - ground)) / 260);
+          for (let i = 0; i < many; i++) {
+            const x = Math.floor(rnd(i, 1, 41) * cols), y = ground + 4 + Math.floor(rnd(i, 2, 41) * (rows - ground - 8)), w = 2 + Math.floor(rnd(i, 3, 41) * 2);
+            if (!fits(x, y, w, 2)) continue;
+            carve(x, y + 1, w, 1); carve(x + Math.floor(rnd(i, 4, 41) * (w - 1)), y, w - 1, 1);
+            const c = ["#f48cc4", "#36a9f0", "#dcf54b", "#9bcb3b", "#8f8af8"][i % 5];
+            put(THING.crystal(c, i), x * S + 3, (y + 2) * S, { z: 2, glow: c });
+            lamp(x + 0.5, y + 1, rgb(c).map((v) => v / 255), 0.7);
+            for (let a = -1; a <= w; a++) for (let b = -1; b <= 2; b++) taken.add(at(x + a, y + b));
+          }
+        }
+
+        // ----- Up top: Baker Street on the left, Paris on the right, and the visitor's own sky over both
+        const FACE = {
+          R: () => TEX.slate("#4a4d92"), M: () => TEX.slate("#3f6fb8"), K: (x, y) => TEX.brick("#a8433f", "#c98f80", (x + y) % 3), C: () => TEX.brick("#8a3a3a", "#b07a6c"), T: () => TEX.ledge("#e9dfd0"), P: () => TEX.ledge("#d8cfe8"),
+          W: () => TEX.window(+sky.dark), w: () => TEX.window(+sky.dark, 1), D: () => TEX.door(0), d: () => TEX.door(1), "#": () => TEX.iron(), "=": () => TEX.deck(), O: () => TEX.log(WOOD), L: (x, y) => TEX.leaves("#9bcb3b", pickV(x, y)), Q: (x, y) => TEX.leaves("#f48cc4", pickV(x, y)),
+          A: () => tile("awning", (x, y) => (y > 11 ? null : y > 8 && x % 4 === 3 ? null : lit(x % 8 < 4 ? "#f48cc4" : "#f6f2e6", y < 2 ? 1.05 : y > 8 ? 0.86 : 1))),
+          "|": () => tile("spire", (x, y) => (x > 6 && x < 9 ? "#7a7ec8" : (y === 12 || y === 5) && x > 4 && x < 11 ? "#4a4d92" : null)),
+        };
+        const HOUSES = {
+          baker: ["..C..C.", ".RRRRR.", "RRRRRRR", "KWKWKWK", "KKKKKKK", "KWKwKWK", "TTTTTTT", "KDKWKWK", "KdKKKKK"],
+          bakerLow: ["RRRRRRR", "KWKwKWK", "TTTTTTT", "KDKWKWK", "KdKKKKK"],
+          tower: ["...|...", "...#...", "...#...", "..===..", "..###..", ".=====.", ".##.##.", "##...##", "##...##"], towerLow: ["...|...", "...#...", "..===..", "..###..", ".=====.", "##...##"],
+          cafe: [".MMMMM.", "MMMMMMM", "PWPWPWP", "PPPPPPP", "PWPWPWP", "AAAAAAA", "PWPDPWP", "PPPdPPP"],
+          cafeLow: [".MMMMM.", "PWPWPWP", "AAAAAAA", "PWPDPWP", "PPPdPPP"],
+          tree: [".LLL.", "LLLLL", "LLLLL", "..O..", "..O.."], cherry: [".QQQ.", "QQQQQ", "QQQQQ", "..O..", "..O.."],
+        };
+        function raise(name, x) { // stand a building on the grass, its left edge at column x
+          const map = HOUSES[name], top = ground - map.length;
+          map.forEach((line, j) => [...line].forEach((ch, i) => {
+            const X = x + i, Y = top + j;
+            if (ch === "." || X < 0 || X >= cols || Y < 0) return;
+            faces.set(at(X, Y), FACE[ch](X, Y));
+            if ((ch === "W" || ch === "w") && sky.dark) lamp(X, Y, [1, 0.8, 0.5], 0.72);
+            if (name === "tower" && sky.dark && ch !== "|") lamp(X, Y, [1, 0.8, 0.42], 0.8);
+          }));
+          return top;
+        }
+        function surface() {
+          const g = ground * S, tall = W >= 1270, phone = W < 600; // tall: there's room beside the sign for whole houses
+          // London from the left edge, Paris from the right
+          const bx = tall ? Math.max(0, n0 - (W > 1700 ? 3 : 0)) : phone ? n0 - 3 : Math.ceil(col(8)), tx = tall ? Math.min(cols - 7, n1 - 7 + (W > 1700 ? 3 : 0)) : phone ? n1 - 4 : Math.floor(col(W - 8)) - 7;
+          const top = raise(tall ? "baker" : "bakerLow", bx), peak = raise(tall ? "tower" : "towerLow", tx);
+          put(plate("221B"), (bx + 1) * S - 3, (ground - 2) * S - 3, { z: 1 });
+          const cx = (bx + 3) * S - 2, cy = tall ? (top + 1) * S + 8 : top * S - 3; // the clock in the roof tells the real time
+          put(sprite("clock" + sky.dark, 21, 23, (b) => { b(0, 10, 21, 13, "#8a3a3a"); b(0, 21, 21, 2, "#e9dfd0"); b.disc(10, 10, 10, "#e9dfd0"); b.disc(10, 10, 8, sky.dark ? "#ffe9a8" : "#fffaf0"); }), cx - 2, cy + 22, { z: 0.6 });
+          live(cx, cy, 19, 19, clock);
+          if (sky.dark) lamp((cx + 9) / S - 0.5, (cy + 9) / S - 0.5, [1, 0.86, 0.55], 0.85);
+          const hx = tall ? (bx + 4) * S + 6 : (bx + 7) * S + 5;
+          const { y: hy } = put(WHO.holmes(), hx, g, { z: 3, who: "holmes" });
+          live(hx + 9, hy - 14, 16, 27, smoke); // his pipe
+          if (tall) live((bx + 5) * S - 2, top * S - 40, 20, 40, smoke);
+          if (sky.dark) lamp(hx / S, ground - 2, [1, 0.82, 0.55], 0.75);
+          const post = tall ? (W < 1500 ? tx + 3 : tx - 2) : tx - 1;
+          put(THING.streetlamp(+sky.dark), post * S - 1, g, { z: 1 });
+          if (sky.dark) lamp(post, ground - 4, [1, 0.84, 0.5], 1);
+          spots.push({ x: tx * S + 45, y: (peak + (tall ? 3 : 4)) * S + 1, z: 0.5, say: "Up on the tower. He never could resist a view." });
+          spots.push(tall ? { x: (bx + 2) * S - 3, y: (top + 1) * S + 9, z: 0.5, say: "Look at Mrs Hudson's chimneys. One of them has a hat." } : { x: post * S - 3, y: g, z: 0.9, say: "Since when does a lamp post wear a cape?" });
+          // Whatever fits further out on wide screens, or between the two on tablets
+          for (let x = bx - 6, i = 0; x > -6; x -= 7, i++) raise(["cherry", "tree"][i % 2], x);
+          for (let x = tx + 7, i = 0; x < cols; x += 8, i++) raise(["cafe", "tree", "cherry"][i % 3], x);
+          if (!tall) for (let x = bx + 10, i = 0; x < tx - 7; x += [6, 8, 6][i % 3], i++) raise(["cherry", "cafeLow", "tree"][i % 3], x);
+          for (let x = 0; x < cols; x++) if (!faces.has(at(x, ground - 1)) && rnd(x, 2, 61) < 0.6) put(THING.tuft(Math.floor(rnd(x, 3, 61) * 7)), x * S + Math.floor(rnd(x, 4, 61) * 4), g + 1, { z: 2 });
+        }
+
+        // Lupin hides somewhere new every day. Holmes has an idea where, and by lantern light his chalk arrows show on the rock
+        let hidden = null;
+        const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+        const FOUND_KEY = "rasaFoundLupin"; // the day he was last found on this device
+        function hide() {
+          const spot = spots[Math.floor(h2(today(), salt, 71) * spots.length)];
+          hidden = null;
+          let found = 0;
+          try { found = Number(localStorage.getItem(FOUND_KEY)); } catch {}
+          if (!spot) return;
+          if (found === today()) return void put(sprite("calling", 13, 9, (b) => { b(0, 0, 13, 9, "#fffaf0"); b(1, 1, 11, 1, "#e8d8b0"); b.num(1, 2, "A.L", "#7a2438"); }), spot.x + 3, spot.y - 2, { z: 5 }); // only his card is left
+          hidden = put(WHO.lupin(), spot.x, spot.y, { z: spot.z, who: "lupin", say: spot.say });
+          for (let y = ground + 2; y < rows - 2; y++) for (let x = 0; x < cols; x++) if (rnd(x, y, 72) < 0.035 && isRock(x, y)) marks.push({ x: x * S + 8, y: y * S + 8, a: Math.atan2(hidden.y + 20 - y * S, hidden.x + 10 - x * S) });
+        }
+
+        const mod = (n, m) => ((n % m) + m) % m;
+        const SKIES = [ // hour, colours from the top down to the horizon, and the light that falls on the ground
+          [0, ["#0b0836", "#120f56", "#1d1a86", "#2a2dc8"], [0.4, 0.42, 0.74]], [5, ["#0b0836", "#120f56", "#1d1a86", "#2a2dc8"], [0.4, 0.42, 0.74]],
+          [6.4, ["#1f1cb0", "#3a30d0", "#8a46c4", "#ff9ec0"], [0.86, 0.76, 0.86]], [8, ["#2a2df4", "#2a33f4", "#2f53f0", "#6cc0f6"], [1, 1, 1]],
+          [16.6, ["#2a2df4", "#2a33f4", "#2f53f0", "#6cc0f6"], [1, 1, 1]], [18.3, ["#1d1ab0", "#3b2cc8", "#9440b8", "#ff9a6a"], [0.94, 0.74, 0.76]], [19.8, ["#0b0836", "#120f56", "#1d1a86", "#2a2dc8"], [0.4, 0.42, 0.74]], [24, ["#0b0836", "#120f56", "#1d1a86", "#2a2dc8"], [0.4, 0.42, 0.74]],
+        ];
+        const sky = { dark: false, day: 1, tones: [], light: [1, 1, 1] };
+        function readClock() {
+          const now = new Date(), h = now.getHours() + now.getMinutes() / 60, i = SKIES.findIndex(([to]) => to > h), [a, ca, la] = SKIES[i - 1], [b, cb, lb] = SKIES[i], t = (h - a) / (b - a);
+          sky.h = h;
+          sky.tones = ca.map((c, k) => mix(c, cb[k], t));
+          sky.light = la.map((v, k) => v + (lb[k] - v) * t);
+          sky.day = (sky.light[1] - 0.42) / 0.58;
+          sky.dark = sky.day < 0.62; // lamps and windows are lit
+          sky.moon = mod((now - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853, 1); // 0 new, 0.5 full
+          return now;
+        }
+        const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+        function paintSky(cv) {
+          const g = cv.getContext("2d"), w = cv.width, h = cv.height, img = g.createImageData(w, h), band = [];
+          const tone = (t) => { const s = [0, 0.5, 0.87, 1], i = t < 0.5 ? 0 : t < 0.87 ? 1 : 2; return mix(sky.tones[i], sky.tones[i + 1], (t - s[i]) / (s[i + 1] - s[i])); };
+          for (let i = 0; i <= 40; i++) band.push(tone(i / 40));
+          for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) { // dithered from one shade to the next
+            const c = band[Math.min(40, Math.floor((y / h) * 40 + BAYER[(y & 3) * 4 + (x & 3)] / 16))];
+            img.data[i] = c[0]; img.data[i + 1] = c[1]; img.data[i + 2] = c[2]; img.data[i + 3] = 255;
+          }
+          g.putImageData(img, 0, 0);
+          const night = 1 - sky.day; // stars
+          if (night > 0.3) for (let i = 0; i < w * h * 0.0016; i++) { const y = Math.floor(h2(i, 2, 81) ** 1.4 * h * 0.86), a = night * (0.35 + h2(i, 3, 81) * 0.65); g.fillStyle = css(["#f6f2e6", "#cfd6ff", "#ffe9a8", "#f7b8d8"][Math.floor(h2(i, 4, 81) * 4)], a); g.fillRect(Math.floor(h2(i, 1, 81) * w), y, h2(i, 5, 81) < 0.12 ? 2 : 1, h2(i, 5, 81) < 0.12 ? 2 : 1); }
+          // The sun or the moon, kept clear of the sign in the middle. Both are soon up over the roofs, and set low on the right
+          const up = sky.h > 5.8 && sky.h < 18.8, u = up ? (sky.h - 5.8) / 13 : mod(sky.h - 18.8, 24) / 11, s = box(sign), l = (s.x - ox) / T - 14, r = (s.x + s.w - ox) / T + 14;
+          const x = Math.round(u < 0.5 ? 14 + (l - 14) * u * 2 : r + (w - 14 - r) * (u * 2 - 1)), y = Math.round(h * (W < 600 ? 0.29 - Math.sin(Math.PI * u) * 0.11 : 0.62 - Math.sin(Math.PI * u) ** (u < 0.5 ? 0.25 : 0.6) * 0.45)), sun = mix("#dcf54b", "#ff8a4a", 1 - sky.day);
+          const halo = g.createRadialGradient(x, y, 6, x, y, 60);
+          halo.addColorStop(0, css(up ? "#fff3b0" : "#cfd6ff", 0.36)); halo.addColorStop(1, css(up ? "#fff3b0" : "#cfd6ff", 0));
+          g.fillStyle = halo; g.fillRect(x - 60, y - 60, 120, 120);
+          if (up) { g.fillStyle = css(sun); g.fillRect(x - 11, y - 11, 22, 22); g.fillStyle = css(mix(sun, "#ffffff", 0.45)); g.fillRect(x - 8, y - 8, 16, 16); g.fillStyle = "#ffffff"; g.fillRect(x - 8, y - 8, 10, 3); }
+          else for (let j = 0; j < 18; j++) for (let i = 0; i < 18; i++) { // the moon in tonight's phase
+            const k = i / 17, on = sky.moon < 0.5 ? k > 1 - sky.moon * 2 : k < 2 - sky.moon * 2;
+            g.fillStyle = on ? ([[3, 4], [11, 3], [7, 10], [12, 12], [4, 13]].some(([a, b]) => i >= a && i < a + 3 && j >= b && j < b + 2) ? "#c9cdf0" : "#f6f2e6") : css("#5a5fc0", 0.35);
+            g.fillRect(x - 9 + i, y - 9 + j, 1, 1);
+          }
+          // Two rows of far-off roofs, with a few windows lit after dark
+          for (const [k, tall, wide] of [[0.34, 44, 11], [0.58, 26, 9]]) for (let i = 0; i * wide < w; i++) {
+            const top = h - Math.round(8 + h2(i, 1, k * 100) ** 1.6 * tall * (0.4 + 0.6 * ((i * wide) / w * 2 - 1) ** 2)), c = mix(sky.tones[3], INK, k + 0.16);
+            g.fillStyle = css(c); g.fillRect(i * wide, top, wide, h - top);
+            if (h2(i, 2, k * 100) < 0.3) g.fillRect(i * wide + (wide >> 1) - 1, top - 5, 2, 5);
+            if (sky.dark) for (let y2 = top + 4; y2 < h - 4; y2 += 5) for (let q = 2; q < wide - 2; q += 4) if (h2(i * 9 + q, y2, 82) < 0.24) { g.fillStyle = css("#ffd36b", 0.75); g.fillRect(i * wide + q, y2, 2, 2); }
+          }
+        }
+        function cloud(i) { // flat and blocky, in steps of 8 dots
+          const w = 5 + Math.floor(h2(i, 1, 91) * 5), cv = canvas(w * 8, 24), g = cv.getContext("2d"), c = mix(mix("#4a48b8", "#ffffff", sky.day), sky.tones[3], 0.12);
+          for (let x = 0; x < w; x++) for (let y = 0; y < 3; y++) if (y === 1 || (y === 0 ? x > 0 && x < w - 1 && h2(x, i, 92) < 0.6 : x > 0 && h2(x, i, 93) < 0.72)) { g.fillStyle = css(y === 2 ? mix(c, sky.tones[1], 0.28) : c); g.fillRect(x * 8, y * 8, 8, 8); }
+          return cv;
+        }
+
+        // ----- Light, block by block, the way block worlds do it: every step away from a lamp costs a bit, and rock costs a lot more
+        function shine() {
+          const n = cols * rows, L = new Float32Array(n * 3);
+          const outdoors = (i, y) => y < ground && !front[i];
+          for (let y = 0; y < ground; y++) for (let x = 0; x < cols; x++) L.set(sky.light, at(x, y) * 3);
+          for (const { x, y, c, k } of lamps) { const X = Math.round(x), Y = Math.round(y); if (X >= 0 && X < cols && Y >= 0 && Y < rows) for (let i = 0; i < 3; i++) L[at(X, Y) * 3 + i] = Math.max(L[at(X, Y) * 3 + i], c[i] * k); }
+          const pass = (x, y, dx, dy, d) => {
+            const X = x + dx, Y = y + dy;
+            if (X < 0 || X >= cols || Y < 0 || Y >= rows) return;
+            const i = at(x, y), j = at(X, Y), keep = (front[i] ? 0.6 : 0.9) ** d;
+            for (let k = 0; k < 3; k++) { const v = L[j * 3 + k] * keep; if (v > L[i * 3 + k]) L[i * 3 + k] = v; }
+          };
+          for (let r = 0; r < 2; r++) {
+            for (let y = 0; y < rows; y++) { for (let x = 0; x < cols; x++) { pass(x, y, -1, 0, 1); pass(x, y, 0, -1, 1); pass(x, y, -1, -1, 1.41); pass(x, y, 1, -1, 1.41); } for (let x = cols - 1; x >= 0; x--) pass(x, y, 1, 0, 1); }
+            for (let y = rows - 1; y >= 0; y--) { for (let x = cols - 1; x >= 0; x--) { pass(x, y, 1, 0, 1); pass(x, y, 0, 1, 1); pass(x, y, 1, 1, 1.41); pass(x, y, -1, 1, 1.41); } for (let x = 0; x < cols; x++) pass(x, y, -1, 0, 1); }
+          }
+          light = canvas(cols, rows);
+          const g = light.getContext("2d"), img = g.createImageData(cols, rows);
+          for (let i = 0; i < n; i++) {
+            const y = (i / cols) | 0, base = y < ground ? 0 : 0.5;
+            img.data[i * 4] = Math.min(255, (base * 0.92 + L[i * 3] * (1 - base * 0.5)) * 255);
+            img.data[i * 4 + 1] = Math.min(255, (base * 0.92 + L[i * 3 + 1] * (1 - base * 0.5)) * 255);
+            img.data[i * 4 + 2] = Math.min(255, (base * 1.1 + L[i * 3 + 2] * (1 - base * 0.5)) * 255);
+            img.data[i * 4 + 3] = 255;
+          }
+          g.putImageData(img, 0, 0);
+        }
+
+        // ----- Drawing. bare() paints a piece of the world as if in full light; a chunk then gets its shade and its glow
+        function bare(g, x0, y0, w, h, lantern = false) {
+          const X = (x) => (x - x0) * S, Y = (y) => (y - y0) * S, shut = (x, y) => x < 0 || x >= cols || y >= rows || (y >= 0 && !!front[at(x, y)]);
+          for (let y = Math.max(0, y0); y < Math.min(rows, y0 + h); y++) for (let x = Math.max(0, x0); x < Math.min(cols, x0 + w); x++) {
+            const i = at(x, y), px = X(x), py = Y(y), v = pickV(x, y, back[i]?.many);
+            if (front[i]) {
+              g.drawImage(front[i].t(v), px, py);
+              const gem = ore.get(i);
+              if (gem) g.drawImage(TEX.gem(gem.c, gem.card.rating === 5 ? 1 : 0), px, py);
+              if (cracks.has(i)) g.drawImage(TEX.crack(cracks.get(i)), px, py);
+              continue;
+            }
+            if (back[i]) {
+              g.drawImage(back[i].t(v), px, py);
+              if (!back[i].wall) { g.fillStyle = css(INK, 0.56); g.fillRect(px, py, S, S); }
+            }
+            const f = faces.get(i);
+            if (f) g.drawImage(f, px, py);
+            if (y < ground) continue;
+            // The ink edge around every opening, and the shadow its ceiling and left side throw
+            g.fillStyle = css(INK, 0.4);
+            if (shut(x, y - 1)) g.fillRect(px, py, S, 5);
+            if (shut(x - 1, y)) g.fillRect(px, py, 4, S);
+            g.fillStyle = css(INK);
+            if (shut(x, y - 1)) g.fillRect(px, py, S, 1);
+            if (shut(x - 1, y)) g.fillRect(px, py, 1, S);
+            if (shut(x + 1, y)) g.fillRect(px + S - 1, py, 1, S);
+            if (shut(x, y + 1)) g.fillRect(px, py + S - 1, S, 1);
+          }
+          for (const p of props) {
+            const px = p.x - x0 * S, py = p.y - y0 * S;
+            if (p.wire) { if (px > -2 && px < w * S && py < h * S && py + p.wire > 0) { g.fillStyle = css(INK); g.fillRect(px - 1, py, 4, p.wire); g.fillStyle = css(p.c); g.fillRect(px, py, 2, p.wire); } continue; }
+            if (px > w * S || py > h * S || px + p.cv.width < 0 || py + p.cv.height < 0) continue;
+            if (p.flip) { g.save(); g.translate(px, py + p.cv.height); g.scale(1, -1); g.drawImage(p.cv, 0, 0); g.restore(); } else g.drawImage(p.cv, px, py);
+          }
+          if (lantern) for (const m of marks) { // chalk arrows, only ever seen by lantern light
+            const mx2 = m.x - x0 * S, my2 = m.y - y0 * S;
+            if (mx2 < -9 || my2 < -9 || mx2 > w * S + 9 || my2 > h * S + 9) continue;
+            const a = Math.round(m.a / (Math.PI / 4)) * (Math.PI / 4), dx = Math.round(Math.cos(a)), dy = Math.round(Math.sin(a));
+            g.fillStyle = "rgba(255,255,255,.85)";
+            for (let i = -5; i <= 5; i++) g.fillRect(Math.round(mx2 + dx * i), Math.round(my2 + dy * i), 1, 1);
+            for (let i = 1; i < 5; i++) for (const s of [1, -1]) { const b = a + s * 2.36; g.fillRect(Math.round(mx2 + dx * 5 + Math.cos(b) * i * 1.2), Math.round(my2 + dy * 5 + Math.sin(b) * i * 1.2), 1, 1); }
+          }
+        }
+        const scratch = canvas(1, 1);
+        function paintChunk(c) {
+          const w = cols * S, h = ROWS * S, g = c.cv.getContext("2d"), a = scratch.getContext("2d");
+          if (c.cv.width !== w) { c.cv.width = w; c.cv.height = h; }
+          scratch.width = w; scratch.height = h; // also clears it
+          bare(a, 0, c.y, cols, ROWS);
+          g.globalCompositeOperation = "copy";
+          g.drawImage(scratch, 0, 0);
+          g.globalCompositeOperation = "multiply";
+          g.imageSmoothingEnabled = true;
+          g.drawImage(light, 0, 0, cols, rows, 0, -c.y * S, w, rows * S);
+          g.globalCompositeOperation = "destination-in";
+          g.drawImage(scratch, 0, 0);
+          g.globalCompositeOperation = "lighter";
+          for (const p of props) if (p.glow) glow(g, p.x + p.cv.width / 2, p.y + p.cv.height / 2 - c.y * S, 30, p.glow, 0.34);
+          for (const [i, gem] of ore) { const y = (i / cols) | 0; if (y >= c.y - 2 && y <= c.y + ROWS + 1) glow(g, (i % cols) * S + 8, (y - c.y) * S + 8, 16, gem.c, gem.card.rating === 5 ? 0.5 : 0.3); }
+          g.globalCompositeOperation = "source-over";
+          c.drawn = true;
+        }
+        function glow(g, x, y, r, c, a) {
+          if (y < -r || y > ROWS * S + r) return;
+          const q = g.createRadialGradient(x, y, 0, x, y, r);
+          q.addColorStop(0, css(c, a)); q.addColorStop(1, css(c, 0));
+          g.fillStyle = q;
+          g.fillRect(x - r, y - r, r * 2, r * 2);
+        }
+
+        // ----- What moves. Each piece is a small picture of its own, redrawn 8 times a second and only while it's on screen
+        function fire(g, t, w = 48, h = 48) {
+          for (let x = 2; x < w - 2; x += 2) {
+            const k = 1 - (Math.abs(x - w / 2) / (w / 2)) ** 1.6, up = k * h * (0.34 + 0.5 * noise(x / 5, t * 3.4, 7));
+            for (const [c, f] of [["#e0344e", 1], ["#ff8a3d", 0.76], ["#ffd36b", 0.5], ["#fff6cc", 0.24]]) { g.fillStyle = c; g.fillRect(x, Math.round(h - 5 - up * f), 2, Math.round(up * f)); }
+          }
+          g.fillStyle = "#4a2418"; g.fillRect(w * 0.14, h - 6, w * 0.72, 5); g.fillStyle = "#8a4a2c"; g.fillRect(w * 0.14, h - 6, w * 0.72, 1); g.fillStyle = "#e8c890"; g.fillRect(w * 0.14, h - 5, 2, 3);
+        }
+        function smoke(g, t, w, h) {
+          for (let i = 0; i < 5; i++) { const q = (t * 0.22 + i / 5) % 1, s = 1 + Math.round(q * w * 0.3); g.fillStyle = css(sky.dark ? "#a9acd8" : "#ffffff", 0.7 * (1 - q)); g.fillRect(Math.round(w / 2 + Math.sin(q * 5 + i * 2) * q * w * 0.25 - s / 2), Math.round((h - s) * (1 - q)), s, s); }
+        }
+        const digit = (g, d, x, y, k, c) => { g.fillStyle = c; [...DIGITS[d]].forEach((r, j) => { for (let i = 0; i < 3; i++) if (r & (4 >> i)) g.fillRect(x + i * k, y + j * k, k, k); }); };
+        function chase(g, t, w, h) { // the show on in the Binge Lounge: the same two, as ever
+          const s = (t * 14) | 0, floor = h - 9, q = t % 14;
+          g.fillStyle = "#1b1a86"; g.fillRect(0, 0, w, h);
+          g.fillStyle = "#f6f2e6"; g.fillRect(w - 16, 6, 7, 7);
+          for (let i = -1; i < w / 11 + 1; i++) { const n = i + ((s / 22) | 0), up = 10 + h2(n, 3, 95) * (h * 0.45); g.fillStyle = "#2a2dc8"; g.fillRect(i * 11 - ((s >> 1) % 11), floor - up, 10, up); if (h2(n, 4, 95) < 0.6) { g.fillStyle = "#ffd36b"; g.fillRect(i * 11 - ((s >> 1) % 11) + 3, floor - up + 4, 2, 3); } }
+          g.fillStyle = "#14105a"; g.fillRect(0, floor, w, 9);
+          g.fillStyle = "#8f8af8"; for (let i = 0; i < w; i += 12) g.fillRect(i - (s % 12), floor + 4, 6, 1);
+          const run = (x, coat, hat, tall, cape) => { const y = floor - 17 + ((s >> 1) % 2), step = (s >> 1) % 2; if (cape) { g.fillStyle = "#e0344e"; g.fillRect(x - 5 - step, y + 6, 6, 5); } g.fillStyle = coat; g.fillRect(x, y + 5, 6, 7); g.fillRect(x + (step ? 0 : 3), y + 12, 2, 5); g.fillRect(x + (step ? 4 : 1), y + 12, 2, 4); g.fillStyle = "#e8b48f"; g.fillRect(x, y + 1, 6, 4); g.fillStyle = hat; g.fillRect(x - 1, y, 8, 1); g.fillRect(x, y - tall, 6, tall); };
+          run(Math.round(w * 0.62 + Math.sin(t * 0.9) * 5), "#0b0836", "#0b0836", 5, true);
+          run(Math.round(w * 0.24 + Math.sin(t * 0.6 + 2) * 6), "#a5855a", "#8a6b46", 2);
+          if (q > 10) { g.fillStyle = "#f6f2e6"; g.fillRect(6, h - 7, w - 12, 5); g.fillStyle = "#dcf54b"; g.fillRect(7, h - 6, (w - 14) * ((q - 10) / 4), 3); } // next episode in…
+          if (q < 0.4) for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2) { g.fillStyle = h2(x, y, s) < 0.5 ? "#f6f2e6" : "#3a3368"; g.fillRect(x, y, 2, 2); }
+        }
+        function film(g, t, w, h) { // the Screening Room's: a leader, then a very old trip to the moon
+          const q = t % 15, cx = Math.round(w / 2), cy = Math.round(h / 2), r = Math.round(h * 0.38);
+          g.fillStyle = q < 3 ? "#d8cfb8" : "#17123a"; g.fillRect(0, 0, w, h);
+          const disc = (x, y, R, c) => { g.fillStyle = c; for (let j = -R; j <= R; j++) { const k = Math.floor(Math.sqrt((R + 0.3) ** 2 - j * j)); g.fillRect(x - k, y + j, k * 2 + 1, 1); } };
+          if (q < 3) {
+            disc(cx, cy, r, "#4a3f56"); disc(cx, cy, r - 2, "#d8cfb8"); disc(cx, cy, r - 5, "#4a3f56"); disc(cx, cy, r - 6, "#d8cfb8");
+            g.fillStyle = "#4a3f56"; g.fillRect(0, cy, w, 1); g.fillRect(cx, 0, 1, h);
+            const a = (q % 1) * Math.PI * 2 - Math.PI / 2; for (let i = 0; i < r; i++) g.fillRect(Math.round(cx + Math.cos(a) * i), Math.round(cy + Math.sin(a) * i), 2, 2);
+            return digit(g, 3 - Math.floor(q), cx - 7, cy - 12, 5, "#17123a");
+          }
+          for (let i = 0; i < 26; i++) { g.fillStyle = "#cfc6e0"; g.fillRect(Math.floor(h2(i, 1, 96) * w), Math.floor(h2(i, 2, 96) * h), 1, 1); }
+          const mx2 = Math.round(w * 0.64), hit = q > 8.5, k = Math.min(1, (q - 3.6) / 4.9);
+          disc(mx2, cy, r + 2, "#8a7f9a"); disc(mx2, cy, r, "#f1e6c8"); disc(mx2 - r * 0.4 | 0, cy + r * 0.5 | 0, 3, "#d8c9a4"); disc(mx2 + r * 0.5 | 0, cy - r * 0.5 | 0, 3, "#d8c9a4");
+          g.fillStyle = "#4a3f56";
+          const ex = Math.round(r * 0.36), ey = cy - Math.round(r * 0.2);
+          g.fillRect(mx2 + ex - 2, ey, 5, hit ? 2 : 4); g.fillRect(mx2 + ex - 3, ey - 3, 7, 1); g.fillRect(mx2 - 1, ey + 5, 3, 5); // eye, brow, nose
+          if (!hit) g.fillRect(mx2 - ex - 2, ey, 5, 4);
+          g.fillRect(mx2 - 6, cy + Math.round(r * 0.5), 13, 2); if (hit) g.fillRect(mx2 - 4, cy + Math.round(r * 0.5), 9, 5); else { g.fillRect(mx2 - 7, cy + Math.round(r * 0.5) - 1, 2, 2); g.fillRect(mx2 + 6, cy + Math.round(r * 0.5) - 1, 2, 2); }
+          const sx = Math.round(-20 + (mx2 - ex + 12) * k), sy = Math.round(h * 0.86 + (ey - h * 0.86) * k - Math.sin(k * 3.1) * 8); // the shell, on its way to the moon's eye
+          g.fillStyle = "#b8bce0"; g.fillRect(sx, sy, 14, 6); g.fillRect(sx + 14, sy + 1, 3, 4); g.fillStyle = "#6a6cae"; g.fillRect(sx, sy + 4, 14, 2); g.fillRect(sx + 4, sy, 1, 6); g.fillStyle = "#4a3f56"; g.fillRect(sx + 8, sy + 1, 2, 2);
+          if (!hit && ((t * 8) | 0) % 2) { g.fillStyle = "#ffd36b"; g.fillRect(sx - 4, sy + 1, 4, 3); }
+        }
+        function clock(g) { // tells the real time
+          const now = new Date(), hand = (turn, len, c) => { g.fillStyle = c; for (let i = 0; i <= len; i += 0.5) g.fillRect(Math.round(9 + Math.sin(turn * Math.PI * 2) * i), Math.round(9 - Math.cos(turn * Math.PI * 2) * i), 1, 1); };
+          g.fillStyle = "#8f8af8"; for (const [x, y] of [[9, 3], [15, 9], [9, 15], [3, 9]]) g.fillRect(x, y, 1, 1);
+          hand((now.getHours() % 12) / 12 + now.getMinutes() / 720, 4, "#14105a"); hand(now.getMinutes() / 60, 6, "#c8283f");
+        }
+        function fireworks(g, t, w, h) { // only on the night the year turns
+          for (let i = 0; i < 11; i++) {
+            const span = 2.3 + i * 0.29, n = Math.floor((t + i * 1.7) / span), q = ((t + i * 1.7) % span) / 1.8, x = w * (0.03 + h2(n, i, 98) * 0.94), y = h * (0.13 + h2(n, i, 99) * 0.24), c = COLORS[(n + i) % COLORS.length];
+            if (q > 1) continue;
+            if (q < 0.25) { for (let k = 0; k < 4; k++) { g.fillStyle = css("#ffe9a8", 1 - k * 0.25); g.fillRect(Math.round(x), Math.round(h - (h - y) * (q / 0.25)) + k * 3, 2, 3); } continue; } // on its way up
+            const k = (q - 0.25) / 0.75, R = (24 + h2(n, i, 97) * 24) * (1 - (1 - k) ** 2.6);
+            for (let a = 0; a < 20; a++) for (const f of [1, 0.84, 0.6, 0.3]) {
+              const s = k < 0.45 ? 3 : k < 0.75 ? 2 : 1;
+              g.fillStyle = css(f === 0.3 ? "#ffffff" : f === 0.6 ? mix(c, "#ffffff", 0.5) : c, (f === 0.84 ? 0.5 : 1) * (1 - k ** 3));
+              g.fillRect(Math.round(x + Math.cos(a * 0.314) * R * f), Math.round(y + Math.sin(a * 0.314) * R * f + k * k * 16), s, s);
+            }
+          }
+        }
+        const seenLive = new IntersectionObserver((es) => es.forEach((e) => (e.target.piece.on = e.isIntersecting)), { rootMargin: "40px" });
+        const beat = (l, t) => { l.g.clearRect(0, 0, l.w, l.h); l.draw(l.g, t, l.w, l.h); };
+        if (!reduce) setInterval(() => document.hidden || lives.forEach((l) => l.on && beat(l, performance.now() / 1000)), 125);
+
+        // ----- Putting it on the page. Chunks scroll like any other part of it, and only the ones near the screen are kept drawn
+        const place = (cv, x, y, w = cv.width, h = cv.height) => { cv.style.cssText = `left:${ox + x * T}px;top:${y * T}px;width:${w * T}px;height:${h * T}px`; return cv; };
+        const near = new IntersectionObserver((es) => es.forEach(({ target, isIntersecting }) => {
+          const c = target.chunk;
+          if (isIntersecting && !c.drawn) paintChunk(c);
+          else if (!isIntersecting && c.drawn) { c.cv.width = c.cv.height = 0; c.drawn = false; } // gives its memory back
+        }), { rootMargin: "130% 0px" });
+        const lantern = canvas(13 * S, 13 * S);
+
+        function refresh() {
+          readClock();
+          measure();
+          if (ground < 4) return; // a page too short to stand on, such as while it's being laid out
+          cracks.clear(); hits.clear(); // the rock heals
+          build();
+          shine();
+          near.disconnect(); seenLive.disconnect();
+          root.style.height = `${H}px`;
+          root.style.background = `linear-gradient(${css(sky.tones[0])} 0 ${ground * B}px, #7f5345 0 ${(ground + 3) * B}px, #7a7cc6 30%, #5153a6 60%, #37358a)`; // under the drawing, for the odd moment before it's there
+          const parts = [], above = canvas(cols * S, ground * S);
+          paintSky(above);
+          parts.push(place(above, 0, 0));
+          const many = Math.max(4, W / 220), low = (box(sign).y + box(sign).h) / T, end = box($(".hero-links")).y / T - 26; // clouds drift by, each at its own pace: at the height of the sign, or fainter behind the big words under it
+          for (let i = 0; i < many; i++) {
+            const faint = i % 3 === 2, cv = place(cloud(i), 0, Math.round(faint ? low + h2(i, 5, 91) * (end - low) : 14 + h2(i, 5, 91) * (low - 40))), pace = 90 + h2(i, 6, 91) * 90;
+            cv.className = "cloud";
+            cv.style.setProperty("--from", `${-cv.width * T}px`); cv.style.setProperty("--to", `${W + 20}px`);
+            cv.style.animationDuration = `${pace}s`; cv.style.animationDelay = `${-pace * ((((i * 3) % many) + h2(i, 7, 91) * 0.7) / many)}s`;
+            cv.style.opacity = faint ? 0.16 : sky.dark ? 0.4 : 1;
+            parts.push(cv);
+          }
+          const now = new Date(), eve = (now.getMonth() === 11 && now.getDate() === 31) || (now.getMonth() === 0 && now.getDate() === 1);
+          if (eve && sky.dark) { live(0, 0, cols * S, ground * S, fireworks); lives[lives.length - 1].under = true; }
+          chunks = [];
+          for (let y = 0; y < rows; y += ROWS) { const cv = place(canvas(0, 0), 0, y * S, cols * S, ROWS * S); chunks.push((cv.chunk = { cv, y })); }
+          for (const l of lives) { const cv = place(canvas(l.w, l.h), l.x, l.y); l.g = cv.getContext("2d"); cv.piece = l; l.cv = cv; beat(l, reduce ? 6.5 : performance.now() / 1000); }
+          root.replaceChildren(...parts, ...lives.filter((l) => l.under).map((l) => l.cv), ...chunks.map((c) => c.cv), lantern, ...lives.filter((l) => !l.under).map((l) => l.cv));
+          const from = (scrollY - innerHeight) / B, to = (scrollY + innerHeight * 2) / B;
+          for (const c of chunks) { if (c.y + ROWS > from && c.y < to) paintChunk(c); near.observe(c.cv); }
+          for (const l of lives) seenLive.observe(l.cv);
+          lantern.hidden = true;
+        }
+        function redraw(y) { // after a change at row y: light travels, so its neighbours too
+          shine();
+          for (const c of chunks) if (c.drawn && c.y < y + 14 && c.y + ROWS > y - 14) paintChunk(c);
+        }
+
+        // ----- The lantern: the pointer lights the rock around it (on touch screens, a tap does, for a moment)
+        let lanternOff;
+        function hold(px, py) {
+          lantern.hidden = py < (ground + 1) * B;
+          if (lantern.hidden) return;
+          const X = Math.round((px - ox) / T), Y = Math.round(py / T), x = Math.floor(X / S) - 6, y = Math.floor(Y / S) - 6, g = lantern.getContext("2d");
+          g.globalCompositeOperation = "source-over";
+          g.clearRect(0, 0, lantern.width, lantern.height);
+          bare(g, x, y, 13, 13, true);
+          const q = g.createRadialGradient(X - x * S, Y - y * S, 8, X - x * S, Y - y * S, 84);
+          q.addColorStop(0, "rgba(0,0,0,1)"); q.addColorStop(0.45, "rgba(0,0,0,.72)"); q.addColorStop(1, "rgba(0,0,0,0)");
+          g.globalCompositeOperation = "destination-in";
+          g.fillStyle = q; g.fillRect(0, 0, lantern.width, lantern.height);
+          g.globalCompositeOperation = "source-atop";
+          const warm = g.createRadialGradient(X - x * S, Y - y * S, 0, X - x * S, Y - y * S, 70);
+          warm.addColorStop(0, "rgba(255,214,120,.3)"); warm.addColorStop(1, "rgba(255,214,120,0)");
+          g.fillStyle = warm; g.fillRect(0, 0, lantern.width, lantern.height);
+          place(lantern, x * S, y * S);
+        }
+
+        // ----- Digging, and everyone you can meet down here
+        const BARE = "html, body, main, .hero, .toolbar, .stats, .grid, .room, .room-cards, .soon, .fb, .about, .deep";
+        function under(e) { // what the pointer is on, when nothing of the page is in the way
+          if (!e.target.matches?.(BARE)) return {};
+          const X = (e.pageX - ox) / T, Y = e.pageY / T, x = Math.floor(X / S), y = Math.floor(Y / S), i = at(x, y);
+          const p = props.findLast((q) => (q.who || q.relic) && X >= q.x && X < q.x + q.cv.width && Y >= q.y && Y < q.y + q.cv.height);
+          return { x, y, i, p, rock: !p && x >= 0 && x < cols && y >= ground && y < rows && front[i] && !front[i].hard && !(y === ground && faces.has(at(x, y - 1))) };
+        }
+        function chips(x, y, cs, n = 6) {
+          if (reduce) return;
+          for (let i = 0; i < n; i++) {
+            const c = document.createElement("i"), s = T * (2 + Math.floor(Math.random() * 3)), dx = (Math.random() - 0.5) * 110;
+            c.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${cs[i % cs.length]}`;
+            fx.append(c);
+            c.animate([{ transform: "none" }, { transform: `translate(${dx * 0.6}px, ${-30 - Math.random() * 30}px)`, offset: 0.35, easing: "ease-in" }, { transform: `translate(${dx}px, ${70 + Math.random() * 50}px)`, opacity: 0.4 }], { duration: 520 + Math.random() * 260, easing: "ease-out" }).onfinish = () => c.remove();
+          }
+        }
+        const hits = new Map(), short = (s, n) => { const g = graphemes(s); return g.length > n ? `${g.slice(0, n - 1).join("").trim()}…` : s; };
+        function strike(e, { x, y, i }) {
+          const n = (hits.get(i) || 0) + 1, gem = ore.get(i), cs = gem ? [gem.c, "#ffffff", css(INK)] : y < ground + 3 ? ["#8f614f", "#5f3a37", "#9bcb3b"] : ["#7a7cc6", "#5153a6", "#a9acd8"];
+          chips(e.clientX, e.clientY, cs, n > 2 ? 12 : 4);
+          if (n < 3) { hits.set(i, n); cracks.set(i, n); return redraw(y); }
+          hits.delete(i); cracks.delete(i); ore.delete(i);
+          front[i] = undefined;
+          if (gem) lamp(x, y, rgb(gem.c).map((v) => v / 255), 0.6);
+          redraw(y);
+          remember();
+          if (!gem) return;
+          const { title, note } = gem.card; // a gem gives back what you wrote on its card
+          burst(e.clientX, e.clientY, 14);
+          toast(note ? `“${short(title, 28)}”: ${short(note, 90)}` : `That one's “${short(title, 40)}”. What made it stick?`);
+        }
+        const DUG_KEY = "rasaDug"; // this browser knows the rock can be dug, so Rasu needn't say so
+        let knows = false;
+        try { knows = !!localStorage.getItem(DUG_KEY); } catch {}
+        function remember() {
+          if (knows) return;
+          knows = true;
+          try { localStorage.setItem(DUG_KEY, "1"); } catch {}
+        }
+        // Taps are put together from pointer events, because iPhones send no click for a plain part of the page
+        let from = null, scrolled = 0;
+        addEventListener("pointerdown", (e) => {
+          const touch = e.pointerType !== "mouse";
+          from = e.isPrimary && !e.button && e.target.matches?.(BARE) && !(touch && e.timeStamp - scrolled < 150) ? { x: e.clientX, y: e.clientY, t: e.timeStamp } : null; // a finger that only stops the scrolling doesn't dig
+          if (!from || !touch) return;
+          hold(e.pageX, e.pageY);
+          clearTimeout(lanternOff);
+          lanternOff = setTimeout(() => (lantern.hidden = true), 2600);
+        }, { passive: true });
+        addEventListener("pointerup", (e) => {
+          if (!from || Math.hypot(e.clientX - from.x, e.clientY - from.y) > 10 || e.timeStamp - from.t > 700) return;
+          const u = under(e);
+          if (u.p?.relic) { chips(e.clientX, e.clientY, ["#f0c65a", "#fff3c4"], 6); return toast(u.p.relic[1]); }
+          if (u.p?.who === "holmes") return toast(hidden ? `Holmes: “${hidden.say}”` : "Holmes: “You found him before I did. Don't tell Watson.”");
+          if (u.p?.who === "lupin") {
+            try { localStorage.setItem(FOUND_KEY, today()); } catch {}
+            chips(e.clientX, e.clientY, ["#ffffff", "#cfd6ff", "#c8283f"], 18);
+            refresh();
+            return toast("You found Lupin! He bowed, and left his card. He'll be somewhere else tomorrow.");
+          }
+          if (u.rock) strike(e, u);
+        });
+        addEventListener("mousedown", (e) => e.detail > 1 && under(e).rock && e.preventDefault()); // quick strikes shouldn't select the words nearby
+        addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const u = under(e);
+          document.body.classList.toggle("digs", !!u.rock);
+          document.body.classList.toggle("meets", !!u.p);
+          hold(e.pageX, e.pageY);
+        }, { passive: true });
+        // Below the grass, Rasu puts a helmet on
+        let telling = 0;
+        function depth() {
+          const down = scrollY + innerHeight * 0.55 > (ground + 5) * B;
+          pet.classList.toggle("miner", down);
+          if (down && !knows && !telling) telling = setTimeout(() => {
+            telling = 0;
+            if (knows || toastEl.classList.contains("show") || document.querySelector("dialog[open]")) return; // another time, then
+            toast("We're underground! Tap the rock to dig ⛏️");
+            remember();
+          }, 900);
+        }
+        addEventListener("scroll", (e) => { scrolled = e.timeStamp; depth(); }, { passive: true });
+
+        // ----- Your hand on the oldest wall, in your colour. It's kept on this device
+        const HAND_KEY = "rasaHand", handBtn = $("#handBtn");
+        const myHand = () => { try { return JSON.parse(localStorage.getItem(HAND_KEY)); } catch { return null; } };
+        function sayHand() {
+          const on = !!myHand();
+          handBtn.textContent = on ? "Wash it off" : "Leave your hand ✋";
+          $("#handNote").hidden = !on;
+        }
+        handBtn.addEventListener("click", () => {
+          const had = myHand();
+          try { had ? localStorage.removeItem(HAND_KEY) : localStorage.setItem(HAND_KEY, JSON.stringify({ c: getComputedStyle($("#curAvatar")).getPropertyValue("--a").trim() || "#DCF54B", f: Math.random() < 0.5 ? 1 : 0 })); } catch {}
+          sayHand();
+          refresh();
+          const z = zones[zones.length - 1], mine = myHand();
+          if (!mine) return toast("All clean. The others don't mind.", null, "o");
+          const x = ox + (z.hand.x + 20) * T - scrollX, y = (z.hand.y + 20) * T - scrollY;
+          chips(x, y, [mine.c, mine.c, "#ffffff"], 22);
+          lookAt(x, y);
+          toast("There. You were here ✦");
+        });
+        sayHand();
+
+        // ----- Keep up with the page: rooms come and go, cards wrap, the window changes, the sun goes down
+        let due = 0;
+        const soon = () => due || (due = requestAnimationFrame(() => { due = 0; refresh(); }));
+        return function start() {
+          refresh();
+          new ResizeObserver(() => (document.body.offsetHeight !== H || document.documentElement.clientWidth !== W) && soon()).observe(document.body);
+          const watch = new MutationObserver(soon);
+          watch.observe(grid, { childList: true });
+          watch.observe($("#curAvatar").parentElement, { childList: true, subtree: true, characterData: true }); // another username, another rock
+          fbList.addEventListener("change", soon); // its lamps
+          setInterval(() => document.hidden || soon(), 6e5);
+          addEventListener("visibilitychange", () => document.hidden || soon());
+        };
+      })();
+
       // ---------- Start ----------
       setFilter("all", true);
+      try { world(); } catch (e) { $("#world").remove(); console.error(e); } // it's only decoration: without it the plain blue stays
       document.fonts.ready.then(fadeFilters); // the web font changes the shelves' widths
       wake();
       openCardFromHash(); // a card someone left for you
